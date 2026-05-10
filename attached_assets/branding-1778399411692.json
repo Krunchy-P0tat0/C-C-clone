@@ -1,0 +1,108 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Avenir Light",
+      "role": "body"
+    },
+    {
+      "family": "Combi Sans Light",
+      "role": "body"
+    },
+    {
+      "family": "Didot",
+      "role": "heading"
+    },
+    {
+      "family": "Hoefler Text",
+      "role": "heading"
+    },
+    {
+      "family": "Garamond",
+      "role": "heading"
+    }
+  ],
+  "colors": {
+    "primary": "#FF2A13",
+    "secondary": "#003D68",
+    "accent": "#CC1818",
+    "background": "#F3F3F3",
+    "textPrimary": "#333333",
+    "link": "#CC1818"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Avenir Light",
+      "heading": "Didot"
+    },
+    "fontStacks": {
+      "heading": [
+        "Didot",
+        "Hoefler Text",
+        "Garamond",
+        "Times New Roman",
+        "serif"
+      ],
+      "body": [
+        "avenir-light",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "avenir-light",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "64px",
+      "h2": "45.712px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "3px"
+  },
+  "components": {},
+  "images": {
+    "logo": "File saved at: attached_assets/logo.png",
+    "favicon": "File saved at: attached_assets/favicon.png",
+    "ogImage": "File saved at: attached_assets/ogImage.jpg",
+    "logoHref": "https://www.colincowie.com/"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is visible, medium-sized, located in the header, and links to the homepage, which aligns with the brand 'Colin Cowie Lifestyle'.",
+    "confidence": 0.95,
+    "source": "llm"
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "affluent individuals planning weddings or events"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0.9,
+    "overall": 0.45
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, medium-sized, located in the header, and links to the homepage, which aligns with the brand 'Colin Cowie Lifestyle'.",
+        "confidence": 0.95
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": false,
+      "llmSucceeded": false
+    }
+  }
+}
