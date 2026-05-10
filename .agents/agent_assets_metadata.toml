@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "kv2q0N_9j-LhGxURHNeA-"
@@ -60,3 +59,9 @@ id = "f15ZZB4mUgktSZCuIpbdx"
 uri = "file://artifacts/aurelia/public/images/portfolio-tuscany.png"
 type = "image"
 title = "Portfolio Tuscany"
+
+[[outputs]]
+id = "w9vAtOHBArD590343GblA"
+uri = "file://AUDIT_PROMPT.md"
+type = "text"
+title = "Full Code Audit Prompt — Aurelia & Co."

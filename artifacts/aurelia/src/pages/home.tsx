@@ -135,6 +135,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── FEATURED IN ── */}
+      <section className="py-12 px-6" style={{ borderTop: "1px solid #e8e8e8", borderBottom: "1px solid #e8e8e8", backgroundColor: "#fff" }}>
+        <div className="container mx-auto">
+          <p className="text-center uppercase mb-8" style={{ color: "#aaa", fontSize: "9px", letterSpacing: "0.35em", fontFamily: "'DM Sans', sans-serif" }}>
+            As Seen In
+          </p>
+          <div className="flex flex-wrap justify-center items-center gap-10 md:gap-16">
+            {[
+              { name: "Vogue", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "22px", fontWeight: 400, letterSpacing: "0.12em" } },
+              { name: "Architectural Digest", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "11px", fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase" as const } },
+              { name: "Town & Country", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", fontWeight: 400, fontStyle: "italic", letterSpacing: "0.05em" } },
+              { name: "Harper's Bazaar", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "10px", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" as const } },
+              { name: "Condé Nast Traveler", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "16px", fontWeight: 500, letterSpacing: "0.08em" } },
+              { name: "Robb Report", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "10px", fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase" as const } },
+            ].map((pub) => (
+              <span
+                key={pub.name}
+                style={{ ...pub.style, color: "#bbb", transition: "color 0.2s" }}
+                onMouseEnter={e => ((e.currentTarget as HTMLSpanElement).style.color = "#333")}
+                onMouseLeave={e => ((e.currentTarget as HTMLSpanElement).style.color = "#bbb")}
+              >
+                {pub.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── SERVICES ── */}
       <section className="py-20 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
         <div className="container mx-auto">
