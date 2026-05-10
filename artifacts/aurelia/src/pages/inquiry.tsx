@@ -543,7 +543,10 @@ export default function Inquiry() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-foreground text-background px-12 py-3 text-[11px] uppercase tracking-[0.25em] hover:bg-primary transition-colors disabled:opacity-50"
+              className="text-white px-12 py-3 text-[11px] uppercase tracking-[0.25em] transition-colors disabled:opacity-50"
+              style={{ backgroundColor: "#CC1818" }}
+              onMouseEnter={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = "#a51212")}
+              onMouseLeave={e => ((e.currentTarget as HTMLButtonElement).style.backgroundColor = "#CC1818")}
             >
               {isSubmitting ? "Sending…" : "Submit Inquiry"}
             </button>

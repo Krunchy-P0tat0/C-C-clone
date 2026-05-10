@@ -40,7 +40,7 @@ export default function Weddings() {
         </div>
       </section>
 
-      <section className="py-24 px-6 md:px-12 bg-secondary/30">
+      <section className="py-24 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
         <div className="container mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -137,7 +137,10 @@ export default function Weddings() {
         </h2>
         <Link
           href="/inquiry"
-          className="inline-block border border-foreground text-foreground text-xs uppercase tracking-widest px-10 py-4 hover:bg-foreground hover:text-background transition-colors duration-200"
+          className="inline-block text-white text-xs uppercase tracking-widest px-10 py-4 transition-colors duration-200"
+          style={{ backgroundColor: "#CC1818" }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
         >
           Begin a Conversation
         </Link>

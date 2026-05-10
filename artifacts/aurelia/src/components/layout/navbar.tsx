@@ -3,20 +3,12 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { useSiteSettings } from "@/lib/SiteSettingsContext";
+import logoAsset from "@assets/logo.png";
 
 const navLinks = [
   { name: "Weddings", href: "/weddings" },
-  {
-    name: "Corporate",
-    href: "/corporate",
-    dropdown: [
-      { name: "Galas", href: "/corporate#galas" },
-      { name: "Product Launches", href: "/corporate#launches" },
-      { name: "Brand Activations", href: "/corporate#activations" },
-      { name: "Conferences", href: "/corporate#conferences" },
-    ],
-  },
-  { name: "Private Events", href: "/private-events" },
+  { name: "Corporate Events", href: "/corporate" },
+  { name: "Milestone Events", href: "/private-events" },
   {
     name: "Destinations",
     href: "/destinations",
@@ -43,29 +35,6 @@ const navLinks = [
   },
 ];
 
-function LogoMark({ siteName, logoUrl, scrolled }: { siteName: string; logoUrl: string; scrolled: boolean }) {
-  if (logoUrl) {
-    return (
-      <img
-        src={logoUrl}
-        alt={siteName}
-        className={`object-contain transition-all duration-500 ${scrolled ? "h-7 md:h-8" : "h-8 md:h-10 lg:h-12"}`}
-      />
-    );
-  }
-  return (
-    <span
-      className={`font-serif tracking-widest text-foreground transition-all duration-500 block ${
-        scrolled
-          ? "text-lg md:text-xl lg:text-2xl"
-          : "text-xl md:text-2xl lg:text-4xl"
-      }`}
-    >
-      {siteName.toUpperCase()}
-    </span>
-  );
-}
-
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,7 +43,7 @@ export function Navbar() {
   const { siteName, logoUrl } = settings;
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -83,53 +52,70 @@ export function Navbar() {
     setMobileMenuOpen(false);
   }, [location]);
 
+  const effectiveLogo = logoUrl || logoAsset;
+
   return (
     <>
       <header
-        className={`fixed top-0 w-full z-50 transition-all duration-500 ${
+        className={`fixed top-0 w-full z-50 transition-all duration-400 ${
           scrolled
-            ? "bg-background/90 backdrop-blur-md py-3 shadow-sm"
-            : "bg-transparent py-4 md:py-6"
+            ? "bg-white/95 backdrop-blur-sm shadow-sm py-2"
+            : "bg-white/90 py-3"
         }`}
+        style={{ borderBottom: "1px solid #e8e8e8" }}
       >
-        <div className="container mx-auto px-4 md:px-12">
-          <div className="flex items-center justify-between lg:flex-col lg:items-center lg:gap-6">
-            <Link href="/" className="block lg:mb-0" aria-label={`${siteName} Home`}>
-              <LogoMark siteName={siteName} logoUrl={logoUrl} scrolled={scrolled} />
+        <div className="container mx-auto px-6 md:px-10">
+          {/* Top row: logo centred */}
+          <div className="flex items-center justify-between">
+            <Link href="/" aria-label={`${siteName} Home`} className="flex-1">
+              <img
+                src={effectiveLogo}
+                alt={siteName}
+                className="h-8 md:h-10 object-contain object-left"
+                style={{ filter: "brightness(0)" }}
+              />
             </Link>
 
-            <nav className="hidden lg:flex items-center space-x-8">
-              {navLinks.map((link) => (
-                <div key={link.name} className="relative group">
-                  <Link
-                    href={link.href !== "#" ? link.href : ""}
-                    className="text-xs uppercase tracking-widest text-foreground/80 hover:text-primary transition-colors flex items-center gap-1 py-2"
-                  >
-                    {link.name}
-                    {link.dropdown && <ChevronDown className="w-3 h-3" />}
-                  </Link>
-
-                  {link.dropdown && (
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300">
-                      <div className="bg-background border border-border shadow-lg p-6 min-w-[200px] flex flex-col gap-4">
-                        {link.dropdown.map((item) => (
-                          <Link
-                            key={item.name}
-                            href={item.href}
-                            className="text-sm font-serif text-foreground/70 hover:text-primary transition-colors whitespace-nowrap"
-                          >
-                            {item.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
+            {/* Desktop nav */}
+            <nav className="hidden lg:flex items-center">
+              {navLinks.map((link, idx) => (
+                <div key={link.name} className="relative group flex items-center">
+                  {idx > 0 && (
+                    <span className="text-gray-300 mx-3 select-none text-xs">|</span>
                   )}
+                  <div className="relative group">
+                    <Link
+                      href={link.href !== "#" ? link.href : ""}
+                      className="text-[11px] uppercase tracking-[0.18em] text-[#333333] hover:text-[#CC1818] transition-colors flex items-center gap-0.5 py-3 font-medium"
+                      style={{ fontFamily: "'DM Sans', sans-serif" }}
+                    >
+                      {link.name}
+                      {link.dropdown && <ChevronDown className="w-3 h-3 ml-0.5" />}
+                    </Link>
+
+                    {link.dropdown && (
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                        <div className="bg-white border border-[#e8e8e8] shadow-md p-5 min-w-[180px] flex flex-col gap-3">
+                          {link.dropdown.map((item) => (
+                            <Link
+                              key={item.name}
+                              href={item.href}
+                              className="text-[12px] text-[#555] hover:text-[#CC1818] transition-colors whitespace-nowrap"
+                              style={{ fontFamily: "'DM Sans', sans-serif" }}
+                            >
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
             </nav>
 
             <button
-              className="lg:hidden text-foreground p-2 -mr-2"
+              className="lg:hidden text-[#333] p-2 -mr-2"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
             >
@@ -145,22 +131,17 @@ export function Navbar() {
             initial={{ opacity: 0, x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
-            transition={{ type: "tween", duration: 0.4 }}
-            className="fixed inset-0 z-50 bg-background flex flex-col"
+            transition={{ type: "tween", duration: 0.35 }}
+            className="fixed inset-0 z-50 bg-white flex flex-col"
           >
-            <div className="p-5 flex justify-between items-center border-b border-border">
-              {logoUrl ? (
-                <img src={logoUrl} alt={siteName} className="h-8 object-contain" />
-              ) : (
-                <span className="font-serif text-xl tracking-widest">
-                  {siteName.toUpperCase()}
-                </span>
-              )}
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                aria-label="Close menu"
-                className="p-2 -mr-2"
-              >
+            <div className="p-5 flex justify-between items-center border-b border-[#e8e8e8]">
+              <img
+                src={effectiveLogo}
+                alt={siteName}
+                className="h-8 object-contain"
+                style={{ filter: "brightness(0)" }}
+              />
+              <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2 -mr-2">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -169,23 +150,24 @@ export function Navbar() {
               {navLinks.map((link, i) => (
                 <motion.div
                   key={link.name}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.04 }}
                 >
                   <Link
                     href={link.href !== "#" ? link.href : ""}
-                    className="font-serif text-2xl hover:text-primary transition-colors block"
+                    className="font-serif text-2xl text-[#333] hover:text-[#CC1818] transition-colors block"
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
                   >
                     {link.name}
                   </Link>
                   {link.dropdown && (
-                    <div className="mt-3 pl-4 flex flex-col gap-2 border-l border-border">
+                    <div className="mt-3 pl-4 flex flex-col gap-2 border-l-2 border-[#CC1818]/20">
                       {link.dropdown.map((item) => (
                         <Link
                           key={item.name}
                           href={item.href}
-                          className="text-xs uppercase tracking-wider text-foreground/60 hover:text-primary block py-1"
+                          className="text-xs uppercase tracking-wider text-[#777] hover:text-[#CC1818] block py-1"
                         >
                           {item.name}
                         </Link>

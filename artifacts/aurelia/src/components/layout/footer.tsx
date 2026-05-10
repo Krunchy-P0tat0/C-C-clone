@@ -1,16 +1,33 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { useSiteSettings } from "@/lib/SiteSettingsContext";
+import logoAsset from "@assets/logo.png";
 
 const servicesLinks = [
-  { label: "Vendor Applications", href: "/vendor" },
-  { label: "Internships", href: "/internships" },
-  { label: "Careers", href: "/careers" },
+  { label: "Weddings", href: "/weddings" },
+  { label: "Corporate Events", href: "/corporate" },
+  { label: "Milestone Events", href: "/private-events" },
+  { label: "Destinations", href: "/destinations" },
+  { label: "Europe", href: "/europe" },
+];
+
+const companyLinks = [
+  { label: "About", href: "/about" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Journal", href: "/journal" },
+  { label: "Press", href: "/press" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const policyLinks = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },
+];
+
+const workWithUsLinks = [
+  { label: "Vendor Applications", href: "/vendor" },
+  { label: "Internships", href: "/internships" },
+  { label: "Careers", href: "/careers" },
 ];
 
 function InstagramIcon() {
@@ -43,7 +60,9 @@ function LinkedInIcon() {
 
 export function Footer() {
   const { settings } = useSiteSettings();
-  const { siteName, primaryEmail, primaryPhone, instagramUrl, linkedinUrl, pinterestUrl } = settings;
+  const { siteName, logoUrl, primaryEmail, primaryPhone, instagramUrl, linkedinUrl, pinterestUrl } = settings;
+
+  const effectiveLogo = logoUrl || logoAsset;
 
   const socials = [
     { name: "Instagram", href: instagramUrl, icon: <InstagramIcon /> },
@@ -52,59 +71,26 @@ export function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="bg-foreground text-background mt-32">
-      <div className="container mx-auto px-6 md:px-12 py-20">
+    <footer style={{ backgroundColor: "#1a1a1a", color: "#e8e8e8" }} className="mt-24">
+      <div className="container mx-auto px-6 md:px-12 py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.8 }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10"
+          transition={{ duration: 0.7 }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8"
         >
           {/* Column 1 — Brand */}
-          <div>
-            <h3 className="font-serif text-2xl tracking-wider mb-5">
-              {siteName.includes("&") ? (
-                <>
-                  {siteName.split("&")[0].trim().toUpperCase()}{" "}
-                  <span className="text-primary">&</span>{" "}
-                  {siteName.split("&").slice(1).join("&").trim().toUpperCase()}
-                </>
-              ) : (
-                siteName.toUpperCase()
-              )}
-            </h3>
-            <p className="text-background/65 text-sm leading-relaxed max-w-xs">
-              Luxury destination events across the globe.
+          <div className="lg:col-span-2">
+            <img
+              src={effectiveLogo}
+              alt={siteName}
+              className="h-8 object-contain object-left mb-5"
+              style={{ filter: "brightness(0) invert(1)" }}
+            />
+            <p style={{ color: "rgba(232,232,232,0.6)", fontSize: "13px", lineHeight: "1.8" }} className="max-w-xs mb-6">
+              Global leader in event design, planning and production. Creating bespoke luxury experiences for discerning clients worldwide — from intimate weddings to expansive corporate events.
             </p>
-          </div>
-
-          {/* Column 2 — Services */}
-          <div>
-            <h4 className="text-[10px] uppercase tracking-[0.3em] text-primary mb-6">The House</h4>
-            <ul className="space-y-3">
-              {servicesLinks.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="text-sm text-background/75 hover:text-primary transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3 — Legal + Socials */}
-          <div>
-            <h4 className="text-[10px] uppercase tracking-[0.3em] text-primary mb-6">Legal & Social</h4>
-            <ul className="space-y-3 mb-6">
-              {policyLinks.map((l) => (
-                <li key={l.label}>
-                  <Link href={l.href} className="text-sm text-background/75 hover:text-primary transition-colors">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
             {socials.length > 0 && (
               <div className="flex gap-3">
                 {socials.map((s) => (
@@ -114,7 +100,10 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.name}
-                    className="w-10 h-10 border border-background/20 flex items-center justify-center text-background/70 hover:text-primary hover:border-primary transition-colors"
+                    className="w-9 h-9 border flex items-center justify-center transition-colors duration-200"
+                    style={{ borderColor: "rgba(232,232,232,0.2)", color: "rgba(232,232,232,0.6)" }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "#CC1818"; (e.currentTarget as HTMLAnchorElement).style.color = "#CC1818"; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(232,232,232,0.2)"; (e.currentTarget as HTMLAnchorElement).style.color = "rgba(232,232,232,0.6)"; }}
                   >
                     {s.icon}
                   </a>
@@ -123,38 +112,82 @@ export function Footer() {
             )}
           </div>
 
+          {/* Column 2 — Services */}
+          <div>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Services</h4>
+            <ul className="space-y-3">
+              {servicesLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.65)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3 — Company */}
+          <div>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Company</h4>
+            <ul className="space-y-3">
+              {companyLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.65)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Column 4 — Contact */}
           <div>
-            <h4 className="text-[10px] uppercase tracking-[0.3em] text-primary mb-6">Get in Touch</h4>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Get in Touch</h4>
             {primaryEmail && (
-              <a
-                href={`mailto:${primaryEmail}`}
-                className="block text-sm text-background/85 hover:text-primary transition-colors mb-2"
-              >
+              <a href={`mailto:${primaryEmail}`} style={{ color: "rgba(232,232,232,0.75)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block mb-2">
                 {primaryEmail}
               </a>
             )}
             {primaryPhone && (
-              <a
-                href={`tel:${primaryPhone.replace(/\s/g, "")}`}
-                className="block text-sm text-background/85 hover:text-primary transition-colors mb-6"
-              >
+              <a href={`tel:${primaryPhone.replace(/\s/g, "")}`} style={{ color: "rgba(232,232,232,0.75)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block mb-6">
                 {primaryPhone}
               </a>
             )}
             <Link
               href="/inquiry"
-              className="inline-block bg-primary text-foreground px-6 py-3 text-[11px] uppercase tracking-[0.25em] hover:bg-background hover:text-foreground transition-colors"
+              className="inline-block text-white px-6 py-3 text-[11px] uppercase tracking-[0.22em] font-medium transition-colors duration-200"
+              style={{ backgroundColor: "#CC1818" }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
             >
-              Inquire Now
+              Send Inquiry
             </Link>
+
+            <ul className="mt-8 space-y-2">
+              {workWithUsLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.45)", fontSize: "12px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </motion.div>
       </div>
 
-      <div className="border-t border-background/10">
-        <div className="container mx-auto px-6 md:px-12 py-6 text-[11px] uppercase tracking-[0.2em] text-background/50 text-center md:text-left">
-          © {new Date().getFullYear()} {siteName} — All Rights Reserved.
+      <div style={{ borderTop: "1px solid rgba(232,232,232,0.1)" }}>
+        <div className="container mx-auto px-6 md:px-12 py-5 flex flex-col md:flex-row justify-between items-center gap-3">
+          <p style={{ color: "rgba(232,232,232,0.4)", fontSize: "11px", letterSpacing: "0.15em" }} className="uppercase">
+            © {new Date().getFullYear()} {siteName}. All Rights Reserved.
+          </p>
+          <div className="flex gap-5">
+            {policyLinks.map((l) => (
+              <Link key={l.label} href={l.href} style={{ color: "rgba(232,232,232,0.4)", fontSize: "11px", letterSpacing: "0.1em" }} className="uppercase hover:text-[#CC1818] transition-colors">
+                {l.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>

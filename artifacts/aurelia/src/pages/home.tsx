@@ -3,135 +3,176 @@ import { motion } from "framer-motion";
 import { portfolioProjects } from "@/lib/data";
 import { scenes } from "@/lib/realPhotos";
 import SocialFeed from "@/components/social-feed";
+import ogImage from "@assets/ogImage.jpg";
 
 export default function Home() {
   return (
-    <div className="w-full">
-      {/* Hero */}
-      <section className="relative h-[85vh] md:h-screen w-full flex items-center justify-center overflow-hidden">
-        {/* Video background with image fallback */}
+    <div className="w-full" style={{ backgroundColor: "#F3F3F3" }}>
+
+      {/* ── HERO ── */}
+      <section className="relative w-full overflow-hidden" style={{ height: "100vh", minHeight: "600px" }}>
         <div className="absolute inset-0 z-0">
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={scenes.heroHome}
-            className="absolute inset-0 w-full h-full object-cover object-center"
-          >
-            <source src="/videos/hero.mp4" type="video/mp4" />
-          </video>
-          {/* Fallback image shown while video loads or if unsupported */}
           <img
-            src={scenes.heroHome}
-            alt="Cinematic luxury wedding"
-            className="absolute inset-0 w-full h-full object-cover object-center -z-10"
+            src={ogImage}
+            alt="Luxury event by Aurelia & Co."
+            className="absolute inset-0 w-full h-full object-cover object-center"
             loading="eager"
           />
-          {/* Dark overlay */}
-          <div className="absolute inset-0 bg-black/35" />
-          {/* Gradient: dark at bottom for text separation from page */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-black/10" />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.55) 100%)" }} />
         </div>
 
-        <div className="relative z-10 text-center px-6 max-w-5xl mx-auto flex flex-col items-center gap-10">
+        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
           <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-white/60 text-[10px] uppercase tracking-[0.45em]"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            className="text-white/70 uppercase mb-6"
+            style={{ fontSize: "11px", letterSpacing: "0.4em", fontFamily: "'DM Sans', sans-serif" }}
           >
             New York &nbsp;·&nbsp; Los Angeles &nbsp;·&nbsp; Miami &nbsp;·&nbsp; Florence
           </motion.p>
 
           <motion.h1
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.4 }}
-            className="text-white font-serif text-[clamp(2.8rem,8vw,6.5rem)] leading-[1.04] tracking-[-0.01em]"
+            className="text-white"
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: "clamp(3rem, 9vw, 7.5rem)",
+              fontWeight: 300,
+              lineHeight: 1.02,
+              letterSpacing: "-0.01em",
+              marginBottom: "2.5rem",
+            }}
           >
-            The Art of<br />Celebration
+            Creating Bespoke<br />Experiences Worldwide
           </motion.h1>
 
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.65 }}
-            className="flex flex-col items-center gap-6"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.7 }}
+            className="flex flex-col items-center gap-5"
           >
-            <div className="w-px h-10 bg-white/25" />
             <Link
               href="/inquiry"
-              className="group relative inline-flex items-center gap-3 border border-white/30 text-white/90 text-[10px] uppercase tracking-[0.3em] px-12 py-[14px] overflow-hidden transition-colors duration-300 hover:border-white/70 hover:text-white"
+              className="inline-block text-white text-[11px] uppercase px-10 py-4 font-medium transition-colors duration-200"
+              style={{ backgroundColor: "#CC1818", letterSpacing: "0.25em", fontFamily: "'DM Sans', sans-serif" }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
             >
-              <span className="absolute inset-0 bg-white/0 group-hover:bg-white/8 transition-colors duration-300" />
-              <span className="relative">Inquire Now</span>
+              Send an Inquiry
             </Link>
           </motion.div>
         </div>
+
+        {/* Scroll indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.2, duration: 0.6 }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+        >
+          <div className="w-px bg-white/40 animate-pulse" style={{ height: "40px" }} />
+        </motion.div>
       </section>
 
-      {/* Brand Story */}
-      <section className="py-32 px-6 md:px-12 bg-background text-center">
-        <div className="max-w-3xl mx-auto">
-          <motion.h2 
+      {/* ── INTRO STRIP ── */}
+      <section className="py-20 px-6 text-center" style={{ backgroundColor: "#ffffff" }}>
+        <div className="max-w-4xl mx-auto">
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="uppercase mb-4"
+            style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", fontFamily: "'DM Sans', sans-serif" }}
+          >
+            Global Event Design &amp; Production
+          </motion.p>
+          <motion.h2
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="font-serif text-3xl md:text-5xl leading-tight mb-8"
+            transition={{ duration: 0.6, delay: 0.1 }}
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: "clamp(1.9rem, 4vw, 3.2rem)",
+              fontWeight: 400,
+              color: "#1a1a1a",
+              lineHeight: 1.2,
+              marginBottom: "1.5rem",
+            }}
           >
-            We design impossibly beautiful celebrations for discerning clients worldwide.
+            Design, Planning and Production Services
+            <br />
+            <span style={{ fontStyle: "italic", fontWeight: 300 }}>Los Angeles · New York · Miami · Florence, Italy</span>
           </motion.h2>
-          <motion.p 
-            initial={{ opacity: 0, y: 16 }}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-foreground/70 leading-relaxed mb-12"
+            transition={{ duration: 0.5, delay: 0.2 }}
+            style={{ color: "#555", fontSize: "15px", lineHeight: "1.9", maxWidth: "680px", margin: "0 auto 2.5rem" }}
           >
-            Aurelia & Co. is a globally-renowned design and production house. We approach every event with the precision of a couture atelier and the vision of a cinematic director. From Lake Como to Aspen, we craft experiences that are unapologetically luxurious, yet intimately personal.
+            A global leader in event design and planning, delivering high-quality experiences for discerning clients. With over 30 years of expertise, we craft emotionally resonant moments that endure as lasting impressions — whether for intimate weddings, private celebrations, or expansive corporate events.
           </motion.p>
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.3 }}
           >
-            <Link href="/about" className="text-xs uppercase tracking-widest font-semibold hover:text-primary transition-colors pb-1 border-b border-foreground/20 hover:border-primary">
-              Discover Our Story
+            <Link
+              href="/inquiry"
+              style={{ color: "#CC1818", fontSize: "12px", letterSpacing: "0.2em", fontFamily: "'DM Sans', sans-serif", textDecoration: "none", borderBottom: "1px solid #CC1818", paddingBottom: "2px" }}
+              className="uppercase hover:opacity-70 transition-opacity"
+            >
+              Submit Your Inquiry Here
             </Link>
           </motion.div>
         </div>
       </section>
 
-      {/* Services Teaser */}
-      <section className="py-24 bg-secondary/30 px-6 md:px-12">
+      {/* ── SERVICES ── */}
+      <section className="py-20 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
         <div className="container mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="text-center mb-14">
+            <p className="uppercase mb-3" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em" }}>What We Do</p>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a" }}>
+              Our Services
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
-              { title: "Weddings", img: scenes.weddingsService, href: "/weddings" },
-              { title: "Corporate", img: scenes.corporateService, href: "/corporate" },
-              { title: "Private Events", img: scenes.privateService, href: "/private-events" }
+              { title: "Weddings", desc: "Unforgettable celebrations tailored to each couple's unique vision, executed flawlessly worldwide.", img: scenes.weddingsService, href: "/weddings" },
+              { title: "Corporate Events", desc: "From product launches to galas, we deliver world-class corporate experiences with precision.", img: scenes.corporateService, href: "/corporate" },
+              { title: "Milestone Events", desc: "Birthdays, anniversaries, and life's greatest moments — crafted with intimate personal attention.", img: scenes.privateService, href: "/private-events" }
             ].map((service, i) => (
-              <motion.div 
+              <motion.div
                 key={service.title}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className="group cursor-pointer block"
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="group"
               >
                 <Link href={service.href}>
-                  <div className="overflow-hidden aspect-[3/4] mb-6">
-                    <img 
-                      src={service.img} 
-                      alt={service.title} 
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  <div className="overflow-hidden mb-5" style={{ aspectRatio: "4/3" }}>
+                    <img
+                      src={service.img}
+                      alt={service.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <h3 className="font-serif text-2xl mb-2">{service.title}</h3>
-                  <p className="text-xs uppercase tracking-widest text-foreground/50 group-hover:text-primary transition-colors duration-200">Explore</p>
+                  <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.6rem", fontWeight: 500, color: "#1a1a1a", marginBottom: "0.5rem" }}>
+                    {service.title}
+                  </h3>
+                  <p style={{ color: "#666", fontSize: "13px", lineHeight: "1.7", marginBottom: "0.75rem" }}>{service.desc}</p>
+                  <span style={{ color: "#CC1818", fontSize: "11px", letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif" }} className="group-hover:opacity-70 transition-opacity">
+                    Learn More →
+                  </span>
                 </Link>
               </motion.div>
             ))}
@@ -139,40 +180,110 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Signature Work */}
-      <section className="py-32 px-6 md:px-12">
+      {/* ── 40 YEARS BANNER ── */}
+      <section className="py-24 px-6" style={{ backgroundColor: "#003D68" }}>
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="uppercase mb-4"
+            style={{ color: "rgba(255,255,255,0.55)", fontSize: "10px", letterSpacing: "0.35em", fontFamily: "'DM Sans', sans-serif" }}
+          >
+            Est. 1985
+          </motion.p>
+          <motion.h2
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: "clamp(2.4rem, 5vw, 4.5rem)",
+              fontWeight: 300,
+              color: "#fff",
+              lineHeight: 1.1,
+              marginBottom: "1.5rem",
+            }}
+          >
+            40 Years of Extraordinary
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            style={{ color: "rgba(255,255,255,0.65)", fontSize: "15px", lineHeight: "1.85", maxWidth: "600px", margin: "0 auto 2.5rem" }}
+          >
+            Four decades of crafting emotionally resonant moments for the world's most discerning clients. Every event is a masterpiece of design, precision, and unforgettable human connection.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: 0.35 }}
+          >
+            <Link
+              href="/about"
+              className="inline-block text-white uppercase px-10 py-4 text-[11px] font-medium transition-colors duration-200"
+              style={{ border: "1px solid rgba(255,255,255,0.4)", letterSpacing: "0.25em" }}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = "#fff")}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.4)")}
+            >
+              Our Legacy
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── SIGNATURE WORK ── */}
+      <section className="py-24 px-6 md:px-12" style={{ backgroundColor: "#fff" }}>
         <div className="container mx-auto">
-          <div className="flex justify-between items-end mb-16">
-            <h2 className="font-serif text-4xl md:text-5xl">Signature Work</h2>
-            <Link href="/portfolio" className="hidden md:inline-block text-xs uppercase tracking-widest hover:text-primary transition-colors duration-200 pb-1 border-b border-foreground/20">
+          <div className="flex justify-between items-end mb-14">
+            <div>
+              <p className="uppercase mb-3" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em" }}>Portfolio</p>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a" }}>
+                Signature Work
+              </h2>
+            </div>
+            <Link
+              href="/portfolio"
+              className="hidden md:inline-block uppercase text-[11px] transition-colors"
+              style={{ color: "#CC1818", letterSpacing: "0.2em", borderBottom: "1px solid #CC1818", paddingBottom: "2px" }}
+            >
               View Full Portfolio
             </Link>
           </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
             {portfolioProjects.slice(0, 2).map((project, i) => (
-              <motion.div 
+              <motion.div
                 key={project.id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: i * 0.08 }}
-                className={`group ${i === 1 ? 'md:mt-24' : ''}`}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`group ${i === 1 ? "md:mt-20" : ""}`}
               >
                 <Link href={`/portfolio/${project.slug}`}>
-                  <div className="overflow-hidden aspect-square mb-6">
-                    <img 
-                      src={project.image} 
-                      alt={project.title} 
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  <div className="overflow-hidden mb-5" style={{ aspectRatio: "4/3" }}>
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
                   <div className="flex justify-between items-start">
                     <div>
-                      <h3 className="font-serif text-2xl mb-1">{project.title}</h3>
-                      <p className="text-sm text-foreground/60">{project.destination}</p>
+                      <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "1.5rem", fontWeight: 500, color: "#1a1a1a", marginBottom: "0.3rem" }}>
+                        {project.title}
+                      </h3>
+                      <p style={{ color: "#888", fontSize: "13px" }}>{project.destination}</p>
                     </div>
-                    <span className="text-xs uppercase tracking-widest text-foreground/50">{project.category}</span>
+                    <span style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.2em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif" }}>
+                      {project.category}
+                    </span>
                   </div>
                 </Link>
               </motion.div>
@@ -181,7 +292,55 @@ export default function Home() {
         </div>
       </section>
 
-      <SocialFeed />
+      {/* ── CCL EUROPE ── */}
+      <section className="py-20 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
+        <div className="container mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <p className="uppercase mb-4" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em" }}>New</p>
+              <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a", marginBottom: "1.5rem" }}>
+                Introducing CCL Europe
+              </h2>
+              <p style={{ color: "#555", fontSize: "14px", lineHeight: "1.85", marginBottom: "2rem" }}>
+                Aurelia & Co. has expanded its operations to Europe, establishing a new office in Florence, Italy. This enables us to provide world-class event design and production services directly to the heart of the continent — with an expert in-house Italian team, trusted local relationships, and unmatched venue expertise.
+              </p>
+              <Link
+                href="/europe"
+                className="inline-block text-white uppercase px-8 py-3 text-[11px] font-medium transition-colors duration-200"
+                style={{ backgroundColor: "#CC1818", letterSpacing: "0.22em" }}
+                onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+                onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
+              >
+                Explore Europe
+              </Link>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="overflow-hidden"
+              style={{ aspectRatio: "4/3" }}
+            >
+              <img
+                src={scenes.heroHome}
+                alt="Florence, Italy event"
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SOCIAL / PRESS ── */}
+      <div style={{ backgroundColor: "#fff" }}>
+        <SocialFeed />
+      </div>
     </div>
   );
 }

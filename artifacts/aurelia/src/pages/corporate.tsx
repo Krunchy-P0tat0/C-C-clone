@@ -65,7 +65,7 @@ export default function Corporate() {
         </div>
       </section>
 
-      <section className="bg-secondary/30">
+      <section style={{ backgroundColor: "#F3F3F3" }}>
         {corporateOfferings.map((offering, i) => (
           <div
             key={offering.id}
@@ -171,13 +171,16 @@ export default function Corporate() {
         </section>
       )}
 
-      <section className="py-32 px-6 md:px-12 bg-background border-t border-border text-center">
+      <section className="py-32 px-6 md:px-12 border-t border-border text-center">
         <h2 className="font-serif text-4xl md:text-5xl mb-8 max-w-3xl mx-auto leading-tight">
           Tell us about your next gathering.
         </h2>
         <Link
           href="/inquiry"
-          className="inline-block border border-foreground text-foreground text-xs uppercase tracking-widest px-10 py-4 hover:bg-foreground hover:text-background transition-colors duration-200"
+          className="inline-block text-white text-xs uppercase tracking-widest px-10 py-4 transition-colors duration-200"
+          style={{ backgroundColor: "#CC1818" }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
         >
           Begin a Conversation
         </Link>

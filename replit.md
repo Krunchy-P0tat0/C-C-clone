@@ -36,6 +36,16 @@ or "go back to <name>", suggest a rollback to the matching checkpoint commit.
 |-------------------|--------------------------------------------|----------------|
 | `atelier-anchor`  | `1bd48e3227db3b4a22838f87d211e5ce57a569d8` | Aurelia & Co. site after: inquiry form office field removed, photos swapped to watermark-free Pexels/Unsplash sources, /privacy + /terms pages live, expanded /contact with vendor/careers/press sections, newsletter subscription popup wired to `/api/newsletter` and storing into `newsletter_subscriptions`. |
 
+## Design System (Colin Cowie Visual Restyle — May 2026)
+
+Restyled to match colincowie.com's visual identity:
+- **Colors**: `#F3F3F3` background, `#333333` text, `#CC1818` primary/CTA red, `#003D68` navy accent
+- **Fonts**: `Cormorant Garamond` (serif headings, replaces Playfair Display), `DM Sans` (body, replaces Inter)
+- **Navbar**: Horizontal single-row, logo top-left, pipe-separated nav links, white background
+- **CTAs**: Solid `#CC1818` red buttons sitewide (no more ghost/outline buttons)
+- **Sections**: Alternate between `#fff` and `#F3F3F3`; navy `#003D68` used for accent banners only
+- **Logo**: Colin Cowie Lifestyle logo (`attached_assets/logo.png`) rendered black via CSS `filter: brightness(0)`
+
 ## Brand Voice Notes (Aurelia & Co.)
 
 - **Luxury positioning** — limited number of events accepted per year. Every inquiry goes through a vetting/screening process (intro video call, etc.) before a project is confirmed.
