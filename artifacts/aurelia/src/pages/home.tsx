@@ -1,11 +1,67 @@
 import { Link } from "wouter";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
 import { portfolioProjects } from "@/lib/data";
 import { scenes } from "@/lib/realPhotos";
 import SocialFeed from "@/components/social-feed";
 import ogImage from "@assets/ogImage.jpg";
 
+const pressQuotes = [
+  {
+    quote: "Aurelia & Co. does not merely plan events — they orchestrate entire worlds. The precision, the restraint, the absolute command of atmosphere sets them apart from every other firm operating at this level.",
+    source: "Vogue",
+    context: "The New Guard of Global Event Design",
+  },
+  {
+    quote: "In a landscape crowded with spectacle, Aurelia & Co. chooses meaning. Their events are quieter than you expect and more devastating than you can prepare for.",
+    source: "Town & Country",
+    context: "Event Planner of the Year Feature",
+  },
+  {
+    quote: "To watch an Aurelia event unfold is to understand what true luxury actually means: nothing visible, nothing effortful, everything perfect.",
+    source: "Robb Report",
+    context: "The Atelier Approach to Private Celebrations",
+  },
+  {
+    quote: "Their command of a room — the lighting, the pacing, the invisible choreography — rivals anything produced by the world's great theatrical houses.",
+    source: "Harper's Bazaar",
+    context: "How a New Generation Is Rewriting the Gala",
+  },
+  {
+    quote: "No planner in our experience has so consistently made the extraordinary feel inevitable. Aurelia & Co. is the firm we recommend without reservation.",
+    source: "Condé Nast Traveler",
+    context: "World's Best Destination Wedding Planners",
+  },
+];
+
+const clientTestimonials = [
+  {
+    text: "From our first conversation to the final farewell dinner, Aurelia made us feel as though our wedding was the only event in the world. The week in Tuscany was beyond anything we imagined possible.",
+    name: "Isabelle & Maximilian R.",
+    event: "Private Villa Wedding · Tuscany, Italy",
+  },
+  {
+    text: "We have produced global events for two decades. We have never worked with a team that operates at this level of precision. They took our brief and returned something we did not dare ask for.",
+    name: "Chief Brand Officer, Global Fashion House",
+    event: "Brand Milestone Gala · New York",
+  },
+  {
+    text: "Three hundred guests across four days in Udaipur. Every ceremony a world of its own. Our families still speak of it as the most beautiful thing they have ever witnessed. We owe that entirely to Aurelia.",
+    name: "Priya & Arjun M.",
+    event: "Multi-Day Palace Wedding · Rajasthan, India",
+  },
+];
+
 export default function Home() {
+  const [activeQuote, setActiveQuote] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveQuote((prev) => (prev + 1) % pressQuotes.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
     <div className="w-full" style={{ backgroundColor: "#F3F3F3" }}>
 
@@ -190,6 +246,109 @@ export default function Home() {
                 <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "17px", fontWeight: 400, color: "#1a1a1a", lineHeight: 1.35 }}>
                   {item.award}
                 </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── ROTATING PRESS QUOTE ── */}
+      <section className="py-20 px-6 md:px-12" style={{ backgroundColor: "#1a1a1a" }}>
+        <div className="max-w-4xl mx-auto text-center">
+          <div style={{ height: "180px", position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeQuote}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.5 }}
+                style={{ position: "absolute", width: "100%" }}
+              >
+                <p style={{ color: "rgba(255,255,255,0.2)", fontSize: "48px", lineHeight: 1, marginBottom: "8px", fontFamily: "'Cormorant Garamond', serif" }}>"</p>
+                <p style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  fontSize: "clamp(1.1rem, 2.2vw, 1.45rem)",
+                  fontWeight: 300,
+                  fontStyle: "italic",
+                  color: "rgba(255,255,255,0.88)",
+                  lineHeight: 1.65,
+                  marginBottom: "28px",
+                }}>
+                  {pressQuotes[activeQuote].quote}
+                </p>
+                <p style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif", marginBottom: "4px" }}>
+                  {pressQuotes[activeQuote].source}
+                </p>
+                <p style={{ color: "rgba(255,255,255,0.35)", fontSize: "11px", fontFamily: "'DM Sans', sans-serif", letterSpacing: "0.08em" }}>
+                  {pressQuotes[activeQuote].context}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Dot indicators */}
+          <div className="flex justify-center gap-2 mt-8">
+            {pressQuotes.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setActiveQuote(i)}
+                aria-label={`Quote ${i + 1}`}
+                style={{
+                  width: i === activeQuote ? "24px" : "6px",
+                  height: "6px",
+                  borderRadius: "3px",
+                  backgroundColor: i === activeQuote ? "#CC1818" : "rgba(255,255,255,0.2)",
+                  border: "none",
+                  cursor: "pointer",
+                  transition: "all 0.3s",
+                  padding: 0,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CLIENT TESTIMONIALS ── */}
+      <section className="py-24 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
+        <div className="container mx-auto">
+          <div className="text-center mb-14">
+            <p className="uppercase mb-3" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", fontFamily: "'DM Sans', sans-serif" }}>From Our Clients</p>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a" }}>
+              In Their Words
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {clientTestimonials.map((t, i) => (
+              <motion.div
+                key={t.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="p-8"
+                style={{ backgroundColor: "#fff", borderTop: "2px solid #CC1818" }}
+              >
+                <p style={{
+                  fontFamily: "'Cormorant Garamond', serif",
+                  fontSize: "1.1rem",
+                  fontWeight: 300,
+                  fontStyle: "italic",
+                  color: "#333",
+                  lineHeight: 1.75,
+                  marginBottom: "24px",
+                }}>
+                  "{t.text}"
+                </p>
+                <div style={{ borderTop: "1px solid #e8e8e8", paddingTop: "16px" }}>
+                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", fontWeight: 600, color: "#1a1a1a", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                    {t.name}
+                  </p>
+                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "10px", color: "#CC1818", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+                    {t.event}
+                  </p>
+                </div>
               </motion.div>
             ))}
           </div>
