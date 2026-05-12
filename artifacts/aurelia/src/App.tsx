@@ -33,6 +33,7 @@ import PortfolioDetail from "@/pages/portfolio-detail";
 import Journal from "@/pages/journal";
 import JournalDetail from "@/pages/journal-detail";
 import Press from "@/pages/press";
+import Testimonials from "@/pages/testimonials";
 import Inquiry from "@/pages/inquiry";
 import Contact from "@/pages/contact";
 import Privacy from "@/pages/privacy";
@@ -87,6 +88,7 @@ function PublicRouter() {
               <Route path="/journal" component={Journal} />
               <Route path="/journal/:slug" component={JournalDetail} />
               <Route path="/press" component={Press} />
+              <Route path="/testimonials" component={Testimonials} />
               <Route path="/inquiry" component={Inquiry} />
               <Route path="/contact" component={Contact} />
               <Route path="/privacy" component={Privacy} />

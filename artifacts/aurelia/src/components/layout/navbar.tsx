@@ -30,6 +30,7 @@ const navLinks = [
       { name: "Portfolio", href: "/portfolio" },
       { name: "Journal", href: "/journal" },
       { name: "Press", href: "/press" },
+      { name: "Testimonials", href: "/testimonials" },
       { name: "Contact", href: "/contact" },
     ],
   },

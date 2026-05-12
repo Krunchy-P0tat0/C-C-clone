@@ -310,48 +310,57 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── CLIENT TESTIMONIALS ── */}
+      {/* ── CLIENT TESTIMONIALS TEASER ── */}
       <section className="py-24 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
-        <div className="container mx-auto">
-          <div className="text-center mb-14">
-            <p className="uppercase mb-3" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", fontFamily: "'DM Sans', sans-serif" }}>From Our Clients</p>
-            <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a" }}>
-              In Their Words
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {clientTestimonials.map((t, i) => (
-              <motion.div
-                key={t.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="p-8"
-                style={{ backgroundColor: "#fff", borderTop: "2px solid #CC1818" }}
-              >
-                <p style={{
-                  fontFamily: "'Cormorant Garamond', serif",
-                  fontSize: "1.1rem",
-                  fontWeight: 300,
-                  fontStyle: "italic",
-                  color: "#333",
-                  lineHeight: 1.75,
-                  marginBottom: "24px",
-                }}>
-                  "{t.text}"
-                </p>
-                <div style={{ borderTop: "1px solid #e8e8e8", paddingTop: "16px" }}>
-                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", fontWeight: 600, color: "#1a1a1a", letterSpacing: "0.05em", marginBottom: "4px" }}>
-                    {t.name}
-                  </p>
-                  <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "10px", color: "#CC1818", letterSpacing: "0.2em", textTransform: "uppercase" }}>
-                    {t.event}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+        <div className="container mx-auto max-w-3xl text-center">
+          <p className="uppercase mb-3" style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", fontFamily: "'DM Sans', sans-serif" }}>From Our Clients</p>
+          <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(2rem,4vw,3rem)", fontWeight: 400, color: "#1a1a1a", marginBottom: "48px" }}>
+            In Their Words
+          </h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="p-10 mb-10"
+            style={{ backgroundColor: "#fff", borderTop: "2px solid #CC1818" }}
+          >
+            <p style={{
+              fontFamily: "'Cormorant Garamond', serif",
+              fontSize: "clamp(1.15rem, 2vw, 1.35rem)",
+              fontWeight: 300,
+              fontStyle: "italic",
+              color: "#333",
+              lineHeight: 1.8,
+              marginBottom: "28px",
+            }}>
+              "{clientTestimonials[0].text}"
+            </p>
+            <div style={{ borderTop: "1px solid #e8e8e8", paddingTop: "16px" }}>
+              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "12px", fontWeight: 600, color: "#1a1a1a", letterSpacing: "0.05em", marginBottom: "4px" }}>
+                {clientTestimonials[0].name}
+              </p>
+              <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "10px", color: "#CC1818", letterSpacing: "0.2em", textTransform: "uppercase" }}>
+                {clientTestimonials[0].event}
+              </p>
+            </div>
+          </motion.div>
+          <Link
+            href="/testimonials"
+            style={{
+              display: "inline-block",
+              fontFamily: "'DM Sans', sans-serif",
+              fontSize: "10px",
+              letterSpacing: "0.25em",
+              textTransform: "uppercase",
+              color: "#1a1a1a",
+              borderBottom: "1px solid #CC1818",
+              paddingBottom: "2px",
+              textDecoration: "none",
+            }}
+          >
+            Read All Testimonials
+          </Link>
         </div>
       </section>
 
