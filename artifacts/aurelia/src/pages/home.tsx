@@ -135,29 +135,62 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── FEATURED IN ── */}
-      <section className="py-12 px-6" style={{ borderTop: "1px solid #e8e8e8", borderBottom: "1px solid #e8e8e8", backgroundColor: "#fff" }}>
+      {/* ── PRESS & AWARDS ── */}
+      <section className="py-16 px-6 md:px-12" style={{ backgroundColor: "#fff", borderTop: "1px solid #e8e8e8" }}>
         <div className="container mx-auto">
-          <p className="text-center uppercase mb-8" style={{ color: "#aaa", fontSize: "9px", letterSpacing: "0.35em", fontFamily: "'DM Sans', sans-serif" }}>
+
+          {/* As Seen In */}
+          <p className="text-center uppercase mb-10" style={{ color: "#999", fontSize: "9px", letterSpacing: "0.4em", fontFamily: "'DM Sans', sans-serif" }}>
             As Seen In
           </p>
-          <div className="flex flex-wrap justify-center items-center gap-10 md:gap-16">
+          <div className="flex flex-wrap justify-center items-center gap-8 md:gap-14 mb-16">
             {[
-              { name: "Vogue", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "22px", fontWeight: 400, letterSpacing: "0.12em" } },
-              { name: "Architectural Digest", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "11px", fontWeight: 600, letterSpacing: "0.18em", textTransform: "uppercase" as const } },
-              { name: "Town & Country", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", fontWeight: 400, fontStyle: "italic", letterSpacing: "0.05em" } },
-              { name: "Harper's Bazaar", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "10px", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" as const } },
-              { name: "Condé Nast Traveler", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "16px", fontWeight: 500, letterSpacing: "0.08em" } },
-              { name: "Robb Report", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "10px", fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase" as const } },
+              { name: "Vogue", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "26px", fontWeight: 400, letterSpacing: "0.14em", color: "#1a1a1a" } },
+              { name: "Architectural Digest", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "10px", fontWeight: 700, letterSpacing: "0.22em", textTransform: "uppercase" as const, color: "#1a1a1a" } },
+              { name: "Town & Country", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "20px", fontWeight: 400, fontStyle: "italic", letterSpacing: "0.06em", color: "#1a1a1a" } },
+              { name: "Harper's Bazaar", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "9px", fontWeight: 800, letterSpacing: "0.28em", textTransform: "uppercase" as const, color: "#1a1a1a" } },
+              { name: "Condé Nast Traveler", style: { fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", fontWeight: 500, letterSpacing: "0.08em", color: "#1a1a1a" } },
+              { name: "Robb Report", style: { fontFamily: "'DM Sans', sans-serif", fontSize: "9px", fontWeight: 700, letterSpacing: "0.24em", textTransform: "uppercase" as const, color: "#1a1a1a" } },
             ].map((pub) => (
-              <span
-                key={pub.name}
-                style={{ ...pub.style, color: "#bbb", transition: "color 0.2s" }}
-                onMouseEnter={e => ((e.currentTarget as HTMLSpanElement).style.color = "#333")}
-                onMouseLeave={e => ((e.currentTarget as HTMLSpanElement).style.color = "#bbb")}
+              <span key={pub.name} style={{ ...pub.style, opacity: 0.75, transition: "opacity 0.2s" }}
+                onMouseEnter={e => ((e.currentTarget as HTMLSpanElement).style.opacity = "1")}
+                onMouseLeave={e => ((e.currentTarget as HTMLSpanElement).style.opacity = "0.75")}
               >
                 {pub.name}
               </span>
+            ))}
+          </div>
+
+          {/* Divider */}
+          <div className="w-12 h-px mx-auto mb-16" style={{ backgroundColor: "#e8e8e8" }} />
+
+          {/* Awards row */}
+          <p className="text-center uppercase mb-10" style={{ color: "#999", fontSize: "9px", letterSpacing: "0.4em", fontFamily: "'DM Sans', sans-serif" }}>
+            Recognition & Awards
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { award: "Best Luxury Wedding Planner", year: "2024", source: "Vogue" },
+              { award: "Event Planner of the Year", year: "2023", source: "Town & Country" },
+              { award: "Top 50 Most Influential in Luxury Hospitality", year: "2023", source: "Harper's Bazaar" },
+              { award: "World's Best Destination Wedding Planners", year: "2024", source: "Condé Nast Traveler" },
+            ].map((item, i) => (
+              <motion.div
+                key={item.award}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className="text-center p-7"
+                style={{ border: "1px solid #e8e8e8", backgroundColor: "#FAFAFA" }}
+              >
+                <p style={{ color: "#CC1818", fontSize: "9px", letterSpacing: "0.3em", textTransform: "uppercase", fontFamily: "'DM Sans', sans-serif", marginBottom: "12px" }}>
+                  {item.source} · {item.year}
+                </p>
+                <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "17px", fontWeight: 400, color: "#1a1a1a", lineHeight: 1.35 }}>
+                  {item.award}
+                </p>
+              </motion.div>
             ))}
           </div>
         </div>
