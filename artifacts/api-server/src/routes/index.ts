@@ -6,6 +6,7 @@ import vendorsRouter from "./vendors";
 import instagramRouter from "./instagram";
 import brandRouter from "./brand";
 import atelierRouter from "./atelier";
+import testEmailRouter from "./test-email";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(vendorsRouter);
 router.use(instagramRouter);
 router.use(brandRouter);
 router.use(atelierRouter);
+router.use(testEmailRouter);
 
 export default router;

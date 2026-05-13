@@ -4,6 +4,7 @@ import { desc } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logger } from "../lib/logger";
 import { sendTelegramMessage, formatNotification } from "../lib/telegram";
+import { sendEmail, buildInquiryAutoReply } from "../lib/email";
 import { getBrandSettings } from "../lib/brandSettings";
 import { inquiryLimiter, adminLimiter } from "../lib/rateLimiter";
 
@@ -46,6 +47,7 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
       })
       .returning({ id: inquiriesTable.id });
 
+    // Telegram notification — non-blocking, failure never breaks the response
     getBrandSettings()
       .then((brand) => {
         const message = formatNotification(`New Inquiry — ${brand.siteName}`, [
@@ -67,6 +69,15 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
         return sendTelegramMessage(message);
       })
       .catch((err) => logger.error({ err }, "Telegram notification failed (inquiry)"));
+
+    // Auto-reply email to client — non-blocking, failure never breaks the response
+    const { html, text } = buildInquiryAutoReply(data.firstName);
+    sendEmail({
+      to: data.email,
+      subject: "Your enquiry has reached our atelier",
+      html,
+      text,
+    }).catch((err) => logger.error({ err }, "Auto-reply email failed (inquiry)"));
 
     return res.status(201).json({ id: inserted.id, status: "received" });
   } catch (err) {
