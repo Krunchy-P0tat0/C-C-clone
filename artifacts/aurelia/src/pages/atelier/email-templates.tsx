@@ -1,5 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
-import { ChevronDown, ChevronUp, Check, AlertCircle, RefreshCw, RotateCcw } from "lucide-react";
+import { useEffect, useState, useCallback, useRef } from "react";
+import {
+  ChevronDown, ChevronUp, Check, AlertCircle,
+  RefreshCw, RotateCcw, Eye, EyeOff,
+} from "lucide-react";
 import { atelierFetch } from "@/lib/atelierAuth";
 
 interface TemplateRecord {
@@ -14,6 +17,32 @@ interface TemplateRecord {
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
+// ── Sample token values shown in the preview ──────────────────────────────────
+
+const INQUIRY_SAMPLES: Record<string, string> = {
+  firstName: "Alexandra",
+  eventType: "Destination Wedding",
+  eventDate: "15 September 2026",
+  guests: "120",
+  location: "Lake Como, Italy",
+  siteName: "Aurelia & Co.",
+};
+
+const NEWSLETTER_SAMPLES: Record<string, string> = {
+  email: "alexandra@example.com",
+  siteName: "Aurelia & Co.",
+};
+
+function getSamples(key: string): Record<string, string> {
+  return key === "newsletter-welcome" ? NEWSLETTER_SAMPLES : INQUIRY_SAMPLES;
+}
+
+function renderPreview(html: string, samples: Record<string, string>): string {
+  return html.replace(/\{\{(\w+)\}\}/g, (_, k: string) => samples[k] ?? `{{${k}}}`);
+}
+
+// ── Small UI helpers ──────────────────────────────────────────────────────────
+
 function Label({ children }: { children: React.ReactNode }) {
   return (
     <label className="block text-[10px] uppercase tracking-[0.2em] text-foreground/40 mb-1.5">
@@ -25,13 +54,63 @@ function Label({ children }: { children: React.ReactNode }) {
 function TokenHint({ tokens }: { tokens: string[] }) {
   return (
     <p className="text-[10px] text-foreground/30 mt-1">
-      Available tokens:{" "}
+      Tokens:{" "}
       {tokens.map((t) => (
         <code key={t} className="font-mono text-foreground/40 mx-0.5">{`{{${t}}}`}</code>
       ))}
     </p>
   );
 }
+
+// ── HTML preview iframe ───────────────────────────────────────────────────────
+
+function HtmlPreview({ html, samples }: { html: string; samples: Record<string, string> }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const rendered = renderPreview(html, samples);
+
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const doc = iframe.contentDocument ?? iframe.contentWindow?.document;
+    if (!doc) return;
+    doc.open();
+    doc.write(rendered);
+    doc.close();
+
+    // Auto-height: resize to content after paint
+    const resize = () => {
+      try {
+        const h = doc.documentElement?.scrollHeight ?? 500;
+        iframe.style.height = `${Math.max(300, h)}px`;
+      } catch {
+        iframe.style.height = "500px";
+      }
+    };
+    setTimeout(resize, 80);
+  }, [rendered]);
+
+  return (
+    <div className="border border-[#e8e5df] rounded overflow-hidden bg-[#F3F3F3]">
+      <div className="px-3 py-1.5 bg-[#f0ede8] border-b border-[#e8e5df] flex items-center gap-2">
+        <span className="w-2.5 h-2.5 rounded-full bg-[#e8e5df]" />
+        <span className="w-2.5 h-2.5 rounded-full bg-[#e8e5df]" />
+        <span className="w-2.5 h-2.5 rounded-full bg-[#e8e5df]" />
+        <span className="text-[9px] uppercase tracking-widest text-foreground/30 ml-2">
+          Email Preview — sample tokens applied
+        </span>
+      </div>
+      <iframe
+        ref={iframeRef}
+        title="Email preview"
+        sandbox="allow-same-origin"
+        className="w-full border-0"
+        style={{ height: 500 }}
+      />
+    </div>
+  );
+}
+
+// ── Template editor accordion ─────────────────────────────────────────────────
 
 interface TemplateEditorProps {
   record: TemplateRecord;
@@ -46,6 +125,9 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
   const [text, setText] = useState(record.text);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const samples = getSamples(record.key);
 
   useEffect(() => {
     setSubject(record.subject);
@@ -53,8 +135,7 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
     setText(record.text);
   }, [record.subject, record.html, record.text]);
 
-  const dirty =
-    subject !== record.subject || html !== record.html || text !== record.text;
+  const dirty = subject !== record.subject || html !== record.html || text !== record.text;
 
   async function handleSave() {
     if (saveState === "saving") return;
@@ -79,21 +160,19 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
     setSubject(record.subject);
     setHtml(record.html);
     setText(record.text);
+    setPreviewOpen(false);
   }
 
   const saveLabel = { idle: "Save Template", saving: "Saving…", saved: "Saved", error: "Error" };
   const SaveIcon =
-    saveState === "saving" ? (
-      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-    ) : saveState === "saved" ? (
-      <Check className="w-3.5 h-3.5" />
-    ) : saveState === "error" ? (
-      <AlertCircle className="w-3.5 h-3.5" />
-    ) : null;
+    saveState === "saving" ? <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+    : saveState === "saved" ? <Check className="w-3.5 h-3.5" />
+    : saveState === "error" ? <AlertCircle className="w-3.5 h-3.5" />
+    : null;
 
   return (
     <div className="bg-white border border-[#e8e5df]">
-      {/* Header row */}
+      {/* Accordion header */}
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-[#faf9f7] transition-colors"
@@ -115,16 +194,15 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
             </span>
           )}
         </div>
-        {open ? (
-          <ChevronUp className="w-4 h-4 text-foreground/30 shrink-0" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-foreground/30 shrink-0" />
-        )}
+        {open
+          ? <ChevronUp className="w-4 h-4 text-foreground/30 shrink-0" />
+          : <ChevronDown className="w-4 h-4 text-foreground/30 shrink-0" />}
       </button>
 
       {/* Editor body */}
       {open && (
         <div className="border-t border-[#e8e5df] px-6 py-5 flex flex-col gap-5">
+
           {/* Subject */}
           <div>
             <Label>Subject Line</Label>
@@ -137,9 +215,27 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
             <TokenHint tokens={tokens} />
           </div>
 
-          {/* HTML */}
+          {/* HTML body + preview toggle */}
           <div>
-            <Label>HTML Body</Label>
+            <div className="flex items-center justify-between mb-1.5">
+              <Label>HTML Body</Label>
+              <button
+                type="button"
+                onClick={() => setPreviewOpen((p) => !p)}
+                className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-foreground/40 hover:text-[#003D68] transition-colors"
+              >
+                {previewOpen
+                  ? <><EyeOff className="w-3 h-3" /> Hide preview</>
+                  : <><Eye className="w-3 h-3" /> Preview</>}
+              </button>
+            </div>
+
+            {previewOpen && (
+              <div className="mb-3">
+                <HtmlPreview html={html} samples={samples} />
+              </div>
+            )}
+
             <textarea
               value={html}
               onChange={(e) => setHtml(e.target.value)}
@@ -171,8 +267,7 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
                   ? "border-emerald-300 bg-emerald-50 text-emerald-700"
                   : saveState === "error"
                   ? "border-red-300 bg-red-50 text-red-600"
-                  : "border-[#0f0e0c] bg-[#0f0e0c] text-white hover:bg-[#0f0e0c]/80"
-                }`}
+                  : "border-[#0f0e0c] bg-[#0f0e0c] text-white hover:bg-[#0f0e0c]/80"}`}
             >
               {SaveIcon}
               {saveLabel[saveState]}
@@ -210,6 +305,8 @@ function TemplateEditor({ record, tokens, onSaved }: TemplateEditorProps) {
     </div>
   );
 }
+
+// ── Page ──────────────────────────────────────────────────────────────────────
 
 const INQUIRY_TOKENS = ["firstName", "eventType", "eventDate", "guests", "location", "siteName"];
 const NEWSLETTER_TOKENS = ["email", "siteName"];
@@ -251,15 +348,14 @@ export default function AtelierEmailTemplates() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-8">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/40 mb-1">
-          Configuration
-        </p>
+        <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/40 mb-1">Configuration</p>
         <h2 className="font-serif text-2xl text-foreground/80">Email Templates</h2>
         <p className="text-xs text-foreground/40 mt-2 leading-relaxed">
           Customise the auto-reply emails sent after enquiries and newsletter sign-ups.
-          Use <code className="font-mono text-foreground/50">{"{{token}}"}</code> placeholders
-          — they are replaced with live data at send time.
-          When no customisation is saved, the built-in default is used.
+          Use <code className="font-mono text-foreground/50">{"{{token}}"}</code> placeholders —
+          replaced with live data at send time. Built-in defaults apply when no customisation is saved.
+          Click <strong className="font-medium text-foreground/50">Preview</strong> inside any template
+          to see a rendered email with sample values.
         </p>
       </div>
 
