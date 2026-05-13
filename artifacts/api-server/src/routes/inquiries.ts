@@ -4,7 +4,8 @@ import { desc } from "drizzle-orm";
 import { z } from "zod/v4";
 import { logger } from "../lib/logger";
 import { sendTelegramMessage, formatNotification } from "../lib/telegram";
-import { sendEmail, buildInquiryAutoReply } from "../lib/email";
+import { sendEmail } from "../lib/email";
+import { getInquiryEmailTemplate } from "../lib/emailTemplates";
 import { getBrandSettings } from "../lib/brandSettings";
 import { inquiryLimiter, adminLimiter } from "../lib/rateLimiter";
 
@@ -47,9 +48,10 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
       })
       .returning({ id: inquiriesTable.id });
 
-    // Telegram notification — non-blocking, failure never breaks the response
+    // Notifications — non-blocking, failures never break the response
     getBrandSettings()
       .then((brand) => {
+        // Telegram
         const message = formatNotification(`New Inquiry — ${brand.siteName}`, [
           { label: "Name", value: `${data.firstName} ${data.lastName}` },
           { label: "Email", value: data.email },
@@ -57,7 +59,7 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
           { label: "Service", value: data.service },
           { label: "Occasion", value: data.occasion },
           { label: "Event Date", value: data.eventDate },
-          { label: "Guests", value: data.guests },
+          { label: "Guests", value: String(data.guests) },
           { label: "Location", value: data.location },
           { label: "Destination Event", value: data.destinationEvent === "yes" ? "Yes" : "No" },
           { label: "Destination Services", value: data.destinationServices === "yes" ? "Yes" : "No" },
@@ -66,18 +68,24 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
           { label: "Heard About Us", value: data.hearAboutUs || null },
           { label: "Notes", value: data.additional || null },
         ]);
-        return sendTelegramMessage(message);
-      })
-      .catch((err) => logger.error({ err }, "Telegram notification failed (inquiry)"));
+        sendTelegramMessage(message).catch((err) =>
+          logger.error({ err }, "Telegram notification failed (inquiry)"),
+        );
 
-    // Auto-reply email to client — non-blocking, failure never breaks the response
-    const { html, text } = buildInquiryAutoReply(data.firstName);
-    sendEmail({
-      to: data.email,
-      subject: "Your enquiry has reached our atelier",
-      html,
-      text,
-    }).catch((err) => logger.error({ err }, "Auto-reply email failed (inquiry)"));
+        // Auto-reply email — template chosen by occasion
+        const tpl = getInquiryEmailTemplate({
+          firstName: data.firstName,
+          eventType: data.occasion,
+          eventDate: data.eventDate,
+          guests: String(data.guests),
+          location: data.location,
+          siteName: brand.siteName,
+        });
+        sendEmail({ to: data.email, ...tpl }).catch((err) =>
+          logger.error({ err }, "Auto-reply email failed (inquiry)"),
+        );
+      })
+      .catch((err) => logger.error({ err }, "Post-insert notifications failed (inquiry)"));
 
     return res.status(201).json({ id: inserted.id, status: "received" });
   } catch (err) {
