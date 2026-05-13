@@ -1,10 +1,23 @@
 // ---------------------------------------------------------------------------
-// Email template router for inquiry auto-replies.
-// Each template returns { subject, html, text }.
-// Tokens: firstName, eventType, eventDate, guests, location, siteName.
-// Adding a new template: implement the TemplateBuilder signature and add a
-// routing rule in getInquiryEmailTemplate().
+// Email template system.
+//
+// Each template supports token substitution via {{token}} placeholders.
+// Built-in templates are the fallback when no database override exists.
+//
+// Inquiry tokens : firstName, eventType, eventDate, guests, location, siteName
+// Newsletter tokens: email, siteName
+//
+// To add a new template category:
+//   1. Add a key to INQUIRY_TEMPLATE_KEYS
+//   2. Implement a builder function
+//   3. Add routing in routeToKey() and routeToBuiltin()
+//   4. Export a getBuiltinTemplate() case
 // ---------------------------------------------------------------------------
+
+import { db, emailTemplatesTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+
+// ── Interfaces ───────────────────────────────────────────────────────────────
 
 export interface TemplateData {
   firstName: string;
@@ -15,15 +28,43 @@ export interface TemplateData {
   siteName: string;
 }
 
+export interface NewsletterTemplateData {
+  email: string;
+  siteName: string;
+}
+
 export interface EmailTemplate {
   subject: string;
   html: string;
   text: string;
 }
 
-// ---------------------------------------------------------------------------
-// Routing sets
-// ---------------------------------------------------------------------------
+// ── Template keys ─────────────────────────────────────────────────────────────
+
+export const INQUIRY_TEMPLATE_KEYS = [
+  "wedding",
+  "private-celebration",
+  "corporate",
+  "general",
+] as const;
+
+export const ALL_TEMPLATE_KEYS = [
+  ...INQUIRY_TEMPLATE_KEYS,
+  "newsletter-welcome",
+] as const;
+
+export type InquiryTemplateKey = (typeof INQUIRY_TEMPLATE_KEYS)[number];
+export type TemplateKey = (typeof ALL_TEMPLATE_KEYS)[number];
+
+export const TEMPLATE_LABELS: Record<TemplateKey, string> = {
+  wedding: "Wedding & Celebrations",
+  "private-celebration": "Private Celebration",
+  corporate: "Corporate Event",
+  general: "General Enquiry",
+  "newsletter-welcome": "Newsletter Welcome",
+};
+
+// ── Occasion routing sets ─────────────────────────────────────────────────────
 
 const WEDDING_OCCASIONS = new Set([
   "Wedding",
@@ -56,10 +97,35 @@ const CORPORATE_OCCASIONS = new Set([
   "Fundraiser",
 ]);
 
-// ---------------------------------------------------------------------------
-// Shared HTML shell
-// Wraps a label + body block in the Aurelia & Co. email chrome.
-// ---------------------------------------------------------------------------
+function routeToKey(occasion: string): InquiryTemplateKey {
+  if (WEDDING_OCCASIONS.has(occasion)) return "wedding";
+  if (PRIVATE_OCCASIONS.has(occasion)) return "private-celebration";
+  if (CORPORATE_OCCASIONS.has(occasion)) return "corporate";
+  return "general";
+}
+
+// ── Token substitution ────────────────────────────────────────────────────────
+
+function applyTokens(template: string, tokens: Record<string, string>): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => tokens[key] ?? `{{${key}}}`);
+}
+
+// ── DB lookup ─────────────────────────────────────────────────────────────────
+
+async function fetchDbTemplate(key: string): Promise<{ subject: string; html: string; text: string } | null> {
+  try {
+    const [row] = await db
+      .select()
+      .from(emailTemplatesTable)
+      .where(eq(emailTemplatesTable.key, key))
+      .limit(1);
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// ── Shared HTML shell ─────────────────────────────────────────────────────────
 
 function shell(label: string, bodyHtml: string, siteName: string): string {
   return `<!DOCTYPE html>
@@ -75,7 +141,6 @@ function shell(label: string, bodyHtml: string, siteName: string): string {
       <td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background-color:#ffffff;">
 
-          <!-- Header -->
           <tr>
             <td style="background-color:#1a1a1a;padding:32px 48px;text-align:center;">
               <p style="margin:0;color:#CC1818;font-size:9px;letter-spacing:0.35em;text-transform:uppercase;font-family:Helvetica,Arial,sans-serif;">
@@ -84,7 +149,6 @@ function shell(label: string, bodyHtml: string, siteName: string): string {
             </td>
           </tr>
 
-          <!-- Label strip -->
           <tr>
             <td style="padding:28px 48px 0;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
               <p style="margin:0;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:#CC1818;font-family:Helvetica,Arial,sans-serif;">
@@ -93,21 +157,18 @@ function shell(label: string, bodyHtml: string, siteName: string): string {
             </td>
           </tr>
 
-          <!-- Body -->
           <tr>
             <td style="padding:20px 48px 40px;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
               ${bodyHtml}
             </td>
           </tr>
 
-          <!-- Divider -->
           <tr>
             <td style="padding:0 48px;border-left:1px solid #e8e8e8;border-right:1px solid #e8e8e8;">
               <div style="height:1px;background-color:#e8e8e8;"></div>
             </td>
           </tr>
 
-          <!-- Footer -->
           <tr>
             <td style="padding:24px 48px 32px;background-color:#f9f9f9;border:1px solid #e8e8e8;border-top:none;text-align:center;">
               <p style="margin:0 0 6px;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#aaaaaa;font-family:Helvetica,Arial,sans-serif;">
@@ -140,21 +201,23 @@ function signature(): string {
               <p style="margin:8px 0 0;font-size:15px;line-height:1.8;color:#1a1a1a;font-family:Georgia,'Times New Roman',serif;font-style:italic;">The Atelier</p>`;
 }
 
-// ---------------------------------------------------------------------------
-// Templates
-// ---------------------------------------------------------------------------
+const strong = (s: string) =>
+  `<strong style="font-weight:500;color:#1a1a1a;">${s}</strong>`;
+
+// ── Built-in template builders ────────────────────────────────────────────────
 
 function weddingTemplate(d: TemplateData): EmailTemplate {
-  const subject = `Your wedding enquiry has reached our atelier`;
-
   const bodyHtml = `
     ${h1(`Dear ${d.firstName},`)}
-    ${p(`Your enquiry for a <strong style="font-weight:500;color:#1a1a1a;">${d.eventType}</strong> on <strong style="font-weight:500;color:#1a1a1a;">${d.eventDate}</strong> in <strong style="font-weight:500;color:#1a1a1a;">${d.location}</strong> has reached our atelier, and we are grateful you are considering us for one of life's most meaningful celebrations.`)}
+    ${p(`Your enquiry for a ${strong(d.eventType)} on ${strong(d.eventDate)} in ${strong(d.location)} has reached our atelier, and we are grateful you are considering us for one of life's most meaningful celebrations.`)}
     ${p(`A member of our team will be in touch shortly to learn more about your vision. We approach every wedding with the same care we would give our own — and we look forward to the conversation ahead.`)}
     ${p(`In the meantime, please reply to this message with any further details you would like to share.`)}
     ${signature()}`;
 
-  const text = `Dear ${d.firstName},
+  return {
+    subject: `Your wedding enquiry has reached our atelier`,
+    html: shell("Wedding Enquiry", bodyHtml, d.siteName),
+    text: `Dear ${d.firstName},
 
 Your enquiry for a ${d.eventType} on ${d.eventDate} in ${d.location} has reached our atelier, and we are grateful you are considering us for one of life's most meaningful celebrations.
 
@@ -167,22 +230,22 @@ The Atelier
 
 —
 New York · Los Angeles · Miami · Florence
-aureliaco.com`;
-
-  return { subject, html: shell("Wedding Enquiry", bodyHtml, d.siteName), text };
+aureliaco.com`,
+  };
 }
 
 function privateTemplate(d: TemplateData): EmailTemplate {
-  const subject = `Your celebration enquiry has reached our atelier`;
-
   const bodyHtml = `
     ${h1(`Dear ${d.firstName},`)}
-    ${p(`Your enquiry for a <strong style="font-weight:500;color:#1a1a1a;">${d.eventType}</strong> on <strong style="font-weight:500;color:#1a1a1a;">${d.eventDate}</strong> in <strong style="font-weight:500;color:#1a1a1a;">${d.location}</strong> has reached our atelier. Every milestone deserves to be marked beautifully, and we take great care with every celebration we are trusted to produce.`)}
+    ${p(`Your enquiry for a ${strong(d.eventType)} on ${strong(d.eventDate)} in ${strong(d.location)} has reached our atelier. Every milestone deserves to be marked beautifully, and we take great care with every celebration we are trusted to produce.`)}
     ${p(`A member of our team will be in touch shortly to learn more about what you have in mind for this occasion.`)}
     ${p(`Should you wish to reach us in the meantime, please reply directly to this message.`)}
     ${signature()}`;
 
-  const text = `Dear ${d.firstName},
+  return {
+    subject: `Your celebration enquiry has reached our atelier`,
+    html: shell("Private Celebration Enquiry", bodyHtml, d.siteName),
+    text: `Dear ${d.firstName},
 
 Your enquiry for a ${d.eventType} on ${d.eventDate} in ${d.location} has reached our atelier. Every milestone deserves to be marked beautifully, and we take great care with every celebration we are trusted to produce.
 
@@ -195,22 +258,22 @@ The Atelier
 
 —
 New York · Los Angeles · Miami · Florence
-aureliaco.com`;
-
-  return { subject, html: shell("Private Celebration Enquiry", bodyHtml, d.siteName), text };
+aureliaco.com`,
+  };
 }
 
 function corporateTemplate(d: TemplateData): EmailTemplate {
-  const subject = `Your event enquiry has reached our atelier`;
-
   const bodyHtml = `
     ${h1(`Dear ${d.firstName},`)}
-    ${p(`Thank you for reaching out. Your enquiry for a <strong style="font-weight:500;color:#1a1a1a;">${d.eventType}</strong> on <strong style="font-weight:500;color:#1a1a1a;">${d.eventDate}</strong> in <strong style="font-weight:500;color:#1a1a1a;">${d.location}</strong> — for approximately <strong style="font-weight:500;color:#1a1a1a;">${d.guests}</strong> guests — has been received and is with our team.`)}
+    ${p(`Thank you for reaching out. Your enquiry for a ${strong(d.eventType)} on ${strong(d.eventDate)} in ${strong(d.location)} — for approximately ${strong(d.guests)} guests — has been received and is with our team.`)}
     ${p(`We will be in touch shortly to understand the brief in full and discuss how we can best support your objectives.`)}
     ${p(`In the meantime, please reply to this message with any additional context you would like to share ahead of our conversation.`)}
     ${signature()}`;
 
-  const text = `Dear ${d.firstName},
+  return {
+    subject: `Your event enquiry has reached our atelier`,
+    html: shell("Corporate Event Enquiry", bodyHtml, d.siteName),
+    text: `Dear ${d.firstName},
 
 Thank you for reaching out. Your enquiry for a ${d.eventType} on ${d.eventDate} in ${d.location} — for approximately ${d.guests} guests — has been received and is with our team.
 
@@ -223,21 +286,21 @@ The Atelier
 
 —
 New York · Los Angeles · Miami · Florence
-aureliaco.com`;
-
-  return { subject, html: shell("Corporate Event Enquiry", bodyHtml, d.siteName), text };
+aureliaco.com`,
+  };
 }
 
 function generalTemplate(d: TemplateData): EmailTemplate {
-  const subject = `Your enquiry has reached our atelier`;
-
   const bodyHtml = `
     ${h1(`Dear ${d.firstName},`)}
-    ${p(`Your enquiry has reached our atelier and a member of our team will be in touch shortly to learn more about your <strong style="font-weight:500;color:#1a1a1a;">${d.eventType}</strong>.`)}
+    ${p(`Your enquiry has reached our atelier and a member of our team will be in touch shortly to learn more about your ${strong(d.eventType)}.`)}
     ${p(`We review every enquiry with care and respond personally. Should you wish to reach us in the meantime, please reply directly to this message.`)}
     ${signature()}`;
 
-  const text = `Dear ${d.firstName},
+  return {
+    subject: `Your enquiry has reached our atelier`,
+    html: shell("Enquiry Received", bodyHtml, d.siteName),
+    text: `Dear ${d.firstName},
 
 Your enquiry has reached our atelier and a member of our team will be in touch shortly to learn more about your ${d.eventType}.
 
@@ -248,20 +311,108 @@ The Atelier
 
 —
 New York · Los Angeles · Miami · Florence
-aureliaco.com`;
-
-  return { subject, html: shell("Enquiry Received", bodyHtml, d.siteName), text };
+aureliaco.com`,
+  };
 }
 
-// ---------------------------------------------------------------------------
-// Router
-// ---------------------------------------------------------------------------
+function newsletterBuiltin(d: NewsletterTemplateData): EmailTemplate {
+  const bodyHtml = `
+    ${h1(`Welcome.`)}
+    ${p(`You have joined the ${strong(d.siteName)} atelier list. From time to time we share insights from our events, perspectives on the art of celebration, and a first look at new work — nothing more.`)}
+    ${p(`We are glad you are here.`)}
+    ${signature()}`;
 
-export function getInquiryEmailTemplate(data: TemplateData): EmailTemplate {
-  const occasion = data.eventType.trim();
+  return {
+    subject: `Welcome to the ${d.siteName} atelier`,
+    html: shell("A Warm Welcome", bodyHtml, d.siteName),
+    text: `Welcome.
 
-  if (WEDDING_OCCASIONS.has(occasion)) return weddingTemplate(data);
-  if (PRIVATE_OCCASIONS.has(occasion)) return privateTemplate(data);
-  if (CORPORATE_OCCASIONS.has(occasion)) return corporateTemplate(data);
-  return generalTemplate(data);
+You have joined the ${d.siteName} atelier list. From time to time we share insights from our events, perspectives on the art of celebration, and a first look at new work — nothing more.
+
+We are glad you are here.
+
+With warmth,
+The Atelier
+
+—
+New York · Los Angeles · Miami · Florence
+aureliaco.com`,
+  };
+}
+
+function routeToBuiltin(data: TemplateData): EmailTemplate {
+  switch (routeToKey(data.eventType)) {
+    case "wedding": return weddingTemplate(data);
+    case "private-celebration": return privateTemplate(data);
+    case "corporate": return corporateTemplate(data);
+    default: return generalTemplate(data);
+  }
+}
+
+// ── Built-in export (for admin UI preview / defaults) ─────────────────────────
+
+export function getBuiltinTemplate(key: TemplateKey): EmailTemplate {
+  const sample: TemplateData = {
+    firstName: "{{firstName}}",
+    eventType: "{{eventType}}",
+    eventDate: "{{eventDate}}",
+    guests: "{{guests}}",
+    location: "{{location}}",
+    siteName: "{{siteName}}",
+  };
+  const sampleNewsletter: NewsletterTemplateData = {
+    email: "{{email}}",
+    siteName: "{{siteName}}",
+  };
+
+  switch (key) {
+    case "wedding": return weddingTemplate(sample);
+    case "private-celebration": return privateTemplate(sample);
+    case "corporate": return corporateTemplate(sample);
+    case "newsletter-welcome": return newsletterBuiltin(sampleNewsletter);
+    default: return generalTemplate(sample);
+  }
+}
+
+// ── Public async getters ──────────────────────────────────────────────────────
+
+export async function getInquiryEmailTemplate(data: TemplateData): Promise<EmailTemplate> {
+  const key = routeToKey(data.eventType);
+  const dbRecord = await fetchDbTemplate(key);
+
+  if (dbRecord) {
+    const tokens: Record<string, string> = {
+      firstName: data.firstName,
+      eventType: data.eventType,
+      eventDate: data.eventDate,
+      guests: data.guests,
+      location: data.location,
+      siteName: data.siteName,
+    };
+    return {
+      subject: applyTokens(dbRecord.subject, tokens),
+      html: applyTokens(dbRecord.html, tokens),
+      text: applyTokens(dbRecord.text, tokens),
+    };
+  }
+
+  return routeToBuiltin(data);
+}
+
+export async function getNewsletterEmailTemplate(data: NewsletterTemplateData): Promise<EmailTemplate> {
+  const dbRecord = await fetchDbTemplate("newsletter-welcome");
+
+  if (dbRecord) {
+    const tokens: Record<string, string> = {
+      email: data.email,
+      siteName: data.siteName,
+    };
+    return {
+      subject: applyTokens(dbRecord.subject, tokens),
+      html: applyTokens(dbRecord.html, tokens),
+      text: applyTokens(dbRecord.text, tokens),
+    };
+  }
+
+  return newsletterBuiltin(data);
 }

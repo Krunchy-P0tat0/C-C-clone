@@ -1,12 +1,13 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod/v4";
-import { db, inquiriesTable, newsletterTable, vendorApplicationsTable, siteSettingsTable } from "@workspace/db";
+import { db, inquiriesTable, newsletterTable, vendorApplicationsTable, siteSettingsTable, emailTemplatesTable } from "@workspace/db";
 import { desc, eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import { signAtelierToken, requireAtelierAuth } from "../lib/atelierAuth";
 import { adminLimiter } from "../lib/rateLimiter";
 import { sendTelegramMessage, formatNotification } from "../lib/telegram";
 import { getBrandSettings, saveBrandSettings, BRAND_DEFAULTS } from "../lib/brandSettings";
+import { ALL_TEMPLATE_KEYS, TEMPLATE_LABELS, getBuiltinTemplate } from "../lib/emailTemplates";
 
 const router: IRouter = Router();
 
@@ -259,6 +260,70 @@ router.get("/atelier/vendors", requireAtelierAuth, async (_req, res) => {
   } catch (err) {
     logger.error({ err }, "Atelier: failed to fetch vendors");
     return res.status(500).json({ error: "Could not retrieve vendor applications" });
+  }
+});
+
+// ── GET /api/atelier/email-templates ─────────────────────────────────────────
+router.get("/atelier/email-templates", requireAtelierAuth, async (_req, res) => {
+  try {
+    const rows = await db.select().from(emailTemplatesTable);
+    const dbMap = new Map(rows.map((r) => [r.key, r]));
+
+    const templates = ALL_TEMPLATE_KEYS.map((key) => {
+      const dbRow = dbMap.get(key);
+      const builtin = getBuiltinTemplate(key);
+      return {
+        key,
+        label: TEMPLATE_LABELS[key],
+        subject: dbRow?.subject ?? builtin.subject,
+        html: dbRow?.html ?? builtin.html,
+        text: dbRow?.text ?? builtin.text,
+        customized: !!dbRow,
+        updatedAt: dbRow?.updatedAt?.toISOString() ?? null,
+      };
+    });
+
+    return res.json({ templates });
+  } catch (err) {
+    logger.error({ err }, "Atelier: failed to fetch email templates");
+    return res.status(500).json({ error: "Could not load email templates" });
+  }
+});
+
+// ── PUT /api/atelier/email-templates/:key ─────────────────────────────────────
+const emailTemplateSchema = z.object({
+  subject: z.string().min(1).max(500),
+  html: z.string().min(1).max(500000),
+  text: z.string().min(1).max(100000),
+});
+
+router.put("/atelier/email-templates/:key", requireAtelierAuth, async (req, res) => {
+  const key = req.params["key"] as string;
+  if (!(ALL_TEMPLATE_KEYS as readonly string[]).includes(key)) {
+    return res.status(400).json({ error: "Unknown template key" });
+  }
+
+  const parsed = emailTemplateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid template data", details: parsed.error.issues });
+  }
+
+  const { subject, html, text } = parsed.data;
+
+  try {
+    await db
+      .insert(emailTemplatesTable)
+      .values({ key, subject, html, text })
+      .onConflictDoUpdate({
+        target: emailTemplatesTable.key,
+        set: { subject, html, text, updatedAt: new Date() },
+      });
+
+    logger.info({ key }, "Atelier: email template updated");
+    return res.json({ updated: true });
+  } catch (err) {
+    logger.error({ err }, "Atelier: failed to update email template");
+    return res.status(500).json({ error: "Could not save email template" });
   }
 });
 

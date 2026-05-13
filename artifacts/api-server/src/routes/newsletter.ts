@@ -3,6 +3,8 @@ import { db, newsletterTable } from "@workspace/db";
 import { z } from "zod/v4";
 import { logger } from "../lib/logger";
 import { sendTelegramMessage, formatNotification } from "../lib/telegram";
+import { sendEmail } from "../lib/email";
+import { getNewsletterEmailTemplate } from "../lib/emailTemplates";
 import { getBrandSettings } from "../lib/brandSettings";
 import { newsletterLimiter } from "../lib/rateLimiter";
 
@@ -30,14 +32,21 @@ router.post("/newsletter", newsletterLimiter, async (req, res) => {
 
     if (row) {
       getBrandSettings()
-        .then((brand) => {
+        .then(async (brand) => {
           const message = formatNotification(`New Newsletter Subscriber — ${brand.siteName}`, [
             { label: "Email", value: email },
             { label: "Source", value: source ?? "footer" },
           ]);
-          return sendTelegramMessage(message);
+          sendTelegramMessage(message).catch((err) =>
+            logger.error({ err }, "Telegram notification failed (newsletter)"),
+          );
+
+          const tpl = await getNewsletterEmailTemplate({ email, siteName: brand.siteName });
+          sendEmail({ to: email, ...tpl }).catch((err) =>
+            logger.error({ err }, "Welcome email failed (newsletter)"),
+          );
         })
-        .catch((err) => logger.error({ err }, "Telegram notification failed (newsletter)"));
+        .catch((err) => logger.error({ err }, "Post-subscribe notifications failed (newsletter)"));
     }
 
     return res.status(201).json({ status: "subscribed" });

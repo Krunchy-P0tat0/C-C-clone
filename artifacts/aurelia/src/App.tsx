@@ -51,6 +51,7 @@ import AtelierVendors from "@/pages/atelier/vendors";
 import AtelierInstagram from "@/pages/atelier/instagram-settings";
 import AtelierTelegram from "@/pages/atelier/telegram-settings";
 import AtelierSiteSettings from "@/pages/atelier/site-settings";
+import AtelierEmailTemplates from "@/pages/atelier/email-templates";
 
 const queryClient = new QueryClient();
 
@@ -150,6 +151,9 @@ function AtelierRouter() {
       </Route>
       <Route path="/atelier/settings">
         <ProtectedRoute component={AtelierSiteSettings} />
+      </Route>
+      <Route path="/atelier/email-templates">
+        <ProtectedRoute component={AtelierEmailTemplates} />
       </Route>
       <Route><Redirect to="/atelier" /></Route>
     </Switch>

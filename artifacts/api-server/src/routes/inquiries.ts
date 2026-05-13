@@ -50,7 +50,7 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
 
     // Notifications — non-blocking, failures never break the response
     getBrandSettings()
-      .then((brand) => {
+      .then(async (brand) => {
         // Telegram
         const message = formatNotification(`New Inquiry — ${brand.siteName}`, [
           { label: "Name", value: `${data.firstName} ${data.lastName}` },
@@ -86,6 +86,7 @@ router.post("/inquiries", inquiryLimiter, async (req, res) => {
         );
       })
       .catch((err) => logger.error({ err }, "Post-insert notifications failed (inquiry)"));
+
 
     return res.status(201).json({ id: inserted.id, status: "received" });
   } catch (err) {

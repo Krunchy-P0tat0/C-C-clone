@@ -89,6 +89,7 @@ export default function AtelierDashboard() {
         <p className="text-[10px] uppercase tracking-[0.3em] text-foreground/40 mb-5">Quick Access</p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {[
+            { label: "Email Templates", href: "/atelier/email-templates" },
             { label: "Instagram Settings", href: "/atelier/instagram" },
             { label: "Telegram Bot", href: "/atelier/telegram" },
             { label: "Site Settings", href: "/atelier/settings" },

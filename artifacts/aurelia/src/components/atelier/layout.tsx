@@ -11,6 +11,7 @@ import {
   LogOut,
   Menu,
   X,
+  MailOpen,
 } from "lucide-react";
 import { useAtelierAuth } from "@/lib/atelierAuth";
 
@@ -19,6 +20,7 @@ const NAV = [
   { label: "Inquiries", href: "/atelier/inquiries", icon: FileText },
   { label: "Newsletter", href: "/atelier/newsletter", icon: Mail },
   { label: "Vendor Applications", href: "/atelier/vendors", icon: Users },
+  { label: "Email Templates", href: "/atelier/email-templates", icon: MailOpen },
   { label: "Instagram Feed", href: "/atelier/instagram", icon: Instagram },
   { label: "Telegram Bot", href: "/atelier/telegram", icon: MessageSquare },
   { label: "Site Settings", href: "/atelier/settings", icon: Settings },
