@@ -65,3 +65,9 @@ id = "w9vAtOHBArD590343GblA"
 uri = "file://AUDIT_PROMPT.md"
 type = "text"
 title = "Full Code Audit Prompt — Aurelia & Co."
+
+[[outputs]]
+id = "vXWpRgCHGZgiVwecd8PnB"
+uri = "file://SITE_AUDIT_FILES.txt"
+type = "text"
+title = "Aurelia & Co. — Site Audit File Export"

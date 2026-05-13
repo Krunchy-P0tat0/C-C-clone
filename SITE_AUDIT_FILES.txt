@@ -1,0 +1,1183 @@
+================================================================================
+AURELIA & CO. — SITE AUDIT FILE EXPORT
+Generated: May 2026
+================================================================================
+This file contains the source code of all key frontend and backend files
+for review, auditing, or migration purposes.
+
+TABLE OF CONTENTS
+─────────────────
+  1.  index.html              — HTML entry point, meta tags, OG
+  2.  index.css               — Global CSS, Colin Cowie design tokens
+  3.  App.tsx                 — Client-side router, all routes
+  4.  navbar.tsx              — Site navigation component
+  5.  footer.tsx              — Site footer component
+  6.  home.tsx                — Homepage (hero, press, quotes, testimonials teaser)
+  7.  inquiry.tsx             — Client inquiry form + API submission
+  8.  testimonials.tsx        — Dedicated testimonials page
+  9.  data.ts                 — All site content: portfolio, journal, press, services
+  10. realPhotos.ts           — Curated Pexels photo library (single source of truth)
+  11. api-server/app.ts       — Express server: CORS, middleware, error handling
+  12. api-server/index.ts     — Server startup / port binding
+  13. api-server/routes/index.ts    — Route mounts
+  14. api-server/routes/inquiries.ts — POST /api/inquiries, GET /api/inquiries (admin)
+
+================================================================================
+FILE 1 — artifacts/aurelia/index.html
+================================================================================
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+
+    <title>Aurelia & Co. — Luxury Destination Events</title>
+    <meta
+      name="description"
+      content="Aurelia & Co. is a luxury event-planning house designing and producing weddings, private celebrations, and brand experiences across New York, Los Angeles, Miami, and Florence."
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp, iMessage, Slack) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Aurelia & Co." />
+    <meta property="og:title" content="Aurelia & Co. — Luxury Destination Events" />
+    <meta property="og:description" content="A luxury event-planning house designing weddings, private celebrations, and brand experiences across New York, Los Angeles, Miami, and Florence." />
+    <meta property="og:image" content="/opengraph.jpg" />
+    <meta property="og:image:alt" content="Aurelia & Co." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aurelia & Co." />
+    <meta name="twitter:description" content="Luxury destination events across New York, Los Angeles, Miami, and Florence." />
+    <meta name="twitter:image" content="/opengraph.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+================================================================================
+FILE 2 — artifacts/aurelia/src/index.css
+================================================================================
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* LIGHT MODE — Colin Cowie palette */
+:root {
+  --app-font-sans: 'DM Sans', sans-serif;
+  --app-font-serif: 'Cormorant Garamond', serif;
+  --app-font-mono: monospace;
+
+  /* #F3F3F3 background */
+  --background: 0 0% 95%;
+  /* #333333 text */
+  --foreground: 0 0% 20%;
+
+  --card: 0 0% 98%;
+  --card-foreground: 0 0% 20%;
+  --card-border: 0 0% 88%;
+
+  --popover: 0 0% 98%;
+  --popover-foreground: 0 0% 20%;
+  --popover-border: 0 0% 88%;
+
+  /* #CC1818 — Colin Cowie red */
+  --primary: 0 80% 44%;
+  --primary-foreground: 0 0% 100%;
+
+  /* #003D68 — Navy blue */
+  --secondary: 207 100% 21%;
+  --secondary-foreground: 0 0% 100%;
+
+  --muted: 0 0% 91%;
+  --muted-foreground: 0 0% 45%;
+
+  /* accent also red */
+  --accent: 0 80% 44%;
+  --accent-foreground: 0 0% 100%;
+
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+
+  --border: 0 0% 85%;
+  --input: 0 0% 85%;
+  --ring: 0 80% 44%;
+
+  --radius: 0rem;
+}
+
+.dark {
+  --background: 0 0% 8%;
+  --foreground: 0 0% 92%;
+  --card: 0 0% 11%;
+  --card-foreground: 0 0% 92%;
+  --card-border: 0 0% 18%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 92%;
+  --popover-border: 0 0% 18%;
+  --primary: 0 80% 44%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 207 100% 21%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 18%;
+  --muted-foreground: 0 0% 55%;
+  --accent: 0 80% 44%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 0 0% 92%;
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --ring: 0 80% 44%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground selection:bg-primary/20 selection:text-primary;
+    background-color: #F3F3F3;
+    color: #333333;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+    letter-spacing: 0.01em;
+  }
+}
+
+
+================================================================================
+FILE 3 — artifacts/aurelia/src/App.tsx
+================================================================================
+
+import { useState, useCallback } from "react";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Navbar } from "@/components/layout/navbar";
+import { Footer } from "@/components/layout/footer";
+import { NewsletterPopup } from "@/components/newsletter-popup";
+import { ScrollToTop } from "@/components/scroll-to-top";
+import { PageTitle } from "@/components/page-title";
+import { SiteSettingsProvider } from "@/lib/SiteSettingsContext";
+import {
+  AtelierAuthContext,
+  type AtelierAuthContextValue,
+  getToken,
+  saveToken,
+  clearToken,
+  atelierFetch,
+} from "@/lib/atelierAuth";
+import { AtelierLayout } from "@/components/atelier/layout";
+
+import Home from "@/pages/home";
+import About from "@/pages/about";
+import Weddings from "@/pages/weddings";
+import Corporate from "@/pages/corporate";
+import PrivateEvents from "@/pages/private-events";
+import Destinations from "@/pages/destinations";
+import DestinationDetail from "@/pages/destination-detail";
+import Europe from "@/pages/europe";
+import Portfolio from "@/pages/portfolio";
+import PortfolioDetail from "@/pages/portfolio-detail";
+import Journal from "@/pages/journal";
+import JournalDetail from "@/pages/journal-detail";
+import Press from "@/pages/press";
+import Testimonials from "@/pages/testimonials";
+import Inquiry from "@/pages/inquiry";
+import Contact from "@/pages/contact";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
+import Vendor from "@/pages/vendor";
+import Internships from "@/pages/internships";
+import Careers from "@/pages/careers";
+import NotFound from "@/pages/not-found";
+
+import AtelierLogin from "@/pages/atelier/login";
+import AtelierDashboard from "@/pages/atelier/dashboard";
+import AtelierInquiries from "@/pages/atelier/inquiries";
+import AtelierNewsletter from "@/pages/atelier/newsletter";
+import AtelierVendors from "@/pages/atelier/vendors";
+import AtelierInstagram from "@/pages/atelier/instagram-settings";
+import AtelierTelegram from "@/pages/atelier/telegram-settings";
+import AtelierSiteSettings from "@/pages/atelier/site-settings";
+
+const queryClient = new QueryClient();
+
+function PublicRouter() {
+  const [location] = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+  const fadeDuration = prefersReducedMotion ? 0 : 0.28;
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <ScrollToTop />
+      <PageTitle />
+      <Navbar />
+      <main className="flex-1">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={location}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: fadeDuration, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Switch location={location}>
+              <Route path="/" component={Home} />
+              <Route path="/about" component={About} />
+              <Route path="/weddings" component={Weddings} />
+              <Route path="/corporate" component={Corporate} />
+              <Route path="/private-events" component={PrivateEvents} />
+              <Route path="/destinations" component={Destinations} />
+              <Route path="/destinations/:slug" component={DestinationDetail} />
+              <Route path="/europe" component={Europe} />
+              <Route path="/portfolio" component={Portfolio} />
+              <Route path="/portfolio/:slug" component={PortfolioDetail} />
+              <Route path="/journal" component={Journal} />
+              <Route path="/journal/:slug" component={JournalDetail} />
+              <Route path="/press" component={Press} />
+              <Route path="/testimonials" component={Testimonials} />
+              <Route path="/inquiry" component={Inquiry} />
+              <Route path="/contact" component={Contact} />
+              <Route path="/privacy" component={Privacy} />
+              <Route path="/terms" component={Terms} />
+              <Route path="/vendor" component={Vendor} />
+              <Route path="/internships" component={Internships} />
+              <Route path="/careers" component={Careers} />
+              <Route component={NotFound} />
+            </Switch>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <Footer />
+      <NewsletterPopup />
+    </div>
+  );
+}
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const token = getToken();
+  if (!token) return <Redirect to="/atelier" />;
+  return (
+    <AtelierLayout>
+      <Component />
+    </AtelierLayout>
+  );
+}
+
+function AtelierRouter() {
+  const [location] = useLocation();
+  const token = getToken();
+
+  if (location === "/atelier" && token) {
+    return <Redirect to="/atelier/dashboard" />;
+  }
+
+  return (
+    <Switch location={location}>
+      <Route path="/atelier" component={AtelierLogin} />
+      <Route path="/atelier/dashboard">
+        <ProtectedRoute component={AtelierDashboard} />
+      </Route>
+      <Route path="/atelier/inquiries">
+        <ProtectedRoute component={AtelierInquiries} />
+      </Route>
+      <Route path="/atelier/newsletter">
+        <ProtectedRoute component={AtelierNewsletter} />
+      </Route>
+      <Route path="/atelier/vendors">
+        <ProtectedRoute component={AtelierVendors} />
+      </Route>
+      <Route path="/atelier/instagram">
+        <ProtectedRoute component={AtelierInstagram} />
+      </Route>
+      <Route path="/atelier/telegram">
+        <ProtectedRoute component={AtelierTelegram} />
+      </Route>
+      <Route path="/atelier/settings">
+        <ProtectedRoute component={AtelierSiteSettings} />
+      </Route>
+      <Route><Redirect to="/atelier" /></Route>
+    </Switch>
+  );
+}
+
+function RootRouter() {
+  const [location] = useLocation();
+  const isAtelier = location === "/atelier" || location.startsWith("/atelier/");
+  return isAtelier ? <AtelierRouter /> : <PublicRouter />;
+}
+
+function AtelierAuthProvider({ children }: { children: React.ReactNode }) {
+  const [token, setToken] = useState<string | null>(getToken);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const data = await atelierFetch<{ token: string }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    saveToken(data.token);
+    setToken(data.token);
+  }, []);
+
+  const logout = useCallback(() => {
+    clearToken();
+    setToken(null);
+    window.location.href =
+      `${import.meta.env.BASE_URL}atelier`.replace(/\/\//g, "/");
+  }, []);
+
+  const value: AtelierAuthContextValue = { token, login, logout };
+
+  return (
+    <AtelierAuthContext.Provider value={value}>
+      {children}
+    </AtelierAuthContext.Provider>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <SiteSettingsProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <AtelierAuthProvider>
+              <RootRouter />
+            </AtelierAuthProvider>
+          </WouterRouter>
+          <Toaster />
+        </SiteSettingsProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
+
+
+================================================================================
+FILE 4 — artifacts/aurelia/src/components/layout/navbar.tsx
+================================================================================
+
+import { Link, useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, ChevronDown } from "lucide-react";
+import { useSiteSettings } from "@/lib/SiteSettingsContext";
+import logoAsset from "@assets/logo.png";
+
+const navLinks = [
+  { name: "Weddings", href: "/weddings" },
+  { name: "Corporate Events", href: "/corporate" },
+  { name: "Milestone Events", href: "/private-events" },
+  {
+    name: "Destinations",
+    href: "/destinations",
+    dropdown: [
+      { name: "Italy", href: "/destinations#italy" },
+      { name: "France", href: "/destinations#france" },
+      { name: "Caribbean", href: "/destinations#caribbean" },
+      { name: "Asia", href: "/destinations#asia" },
+      { name: "USA", href: "/destinations#usa" },
+    ],
+  },
+  { name: "Europe", href: "/europe" },
+  { name: "Inquire", href: "/inquiry" },
+  {
+    name: "More",
+    href: "#",
+    dropdown: [
+      { name: "About", href: "/about" },
+      { name: "Portfolio", href: "/portfolio" },
+      { name: "Journal", href: "/journal" },
+      { name: "Press", href: "/press" },
+      { name: "Testimonials", href: "/testimonials" },
+      { name: "Contact", href: "/contact" },
+    ],
+  },
+];
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [location] = useLocation();
+  const { settings } = useSiteSettings();
+  const { siteName, logoUrl } = settings;
+
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location]);
+
+  const effectiveLogo = logoUrl || logoAsset;
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 w-full z-50 transition-all duration-400 ${
+          scrolled ? "bg-white/95 backdrop-blur-sm shadow-sm py-2" : "bg-white/90 py-3"
+        }`}
+        style={{ borderBottom: "1px solid #e8e8e8" }}
+      >
+        <div className="container mx-auto px-6 md:px-10">
+          <div className="flex items-center justify-between">
+            <Link href="/" aria-label={`${siteName} Home`} className="flex-1">
+              <img
+                src={effectiveLogo}
+                alt={siteName}
+                className="h-8 md:h-10 object-contain object-left"
+                style={{ filter: "brightness(0)" }}
+              />
+            </Link>
+
+            <nav className="hidden lg:flex items-center">
+              {navLinks.map((link, idx) => (
+                <div key={link.name} className="relative group flex items-center">
+                  {idx > 0 && (
+                    <span className="text-gray-300 mx-3 select-none text-xs">|</span>
+                  )}
+                  <div className="relative group">
+                    <Link
+                      href={link.href !== "#" ? link.href : ""}
+                      className="text-[11px] uppercase tracking-[0.18em] text-[#333333] hover:text-[#CC1818] transition-colors flex items-center gap-0.5 py-3 font-medium"
+                      style={{ fontFamily: "'DM Sans', sans-serif" }}
+                    >
+                      {link.name}
+                      {link.dropdown && <ChevronDown className="w-3 h-3 ml-0.5" />}
+                    </Link>
+
+                    {link.dropdown && (
+                      <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                        <div className="bg-white border border-[#e8e8e8] shadow-md p-5 min-w-[180px] flex flex-col gap-3">
+                          {link.dropdown.map((item) => (
+                            <Link
+                              key={item.name}
+                              href={item.href}
+                              className="text-[12px] text-[#555] hover:text-[#CC1818] transition-colors whitespace-nowrap"
+                              style={{ fontFamily: "'DM Sans', sans-serif" }}
+                            >
+                              {item.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </nav>
+
+            <button
+              className="lg:hidden text-[#333] p-2 -mr-2"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "tween", duration: 0.35 }}
+            className="fixed inset-0 z-50 bg-white flex flex-col"
+          >
+            <div className="p-5 flex justify-between items-center border-b border-[#e8e8e8]">
+              <img
+                src={effectiveLogo}
+                alt={siteName}
+                className="h-8 object-contain"
+                style={{ filter: "brightness(0)" }}
+              />
+              <button onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="p-2 -mr-2">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+              {navLinks.map((link, i) => (
+                <motion.div
+                  key={link.name}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                >
+                  <Link
+                    href={link.href !== "#" ? link.href : ""}
+                    className="font-serif text-2xl text-[#333] hover:text-[#CC1818] transition-colors block"
+                    style={{ fontFamily: "'Cormorant Garamond', serif" }}
+                  >
+                    {link.name}
+                  </Link>
+                  {link.dropdown && (
+                    <div className="mt-3 pl-4 flex flex-col gap-2 border-l-2 border-[#CC1818]/20">
+                      {link.dropdown.map((item) => (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          className="text-xs uppercase tracking-wider text-[#777] hover:text-[#CC1818] block py-1"
+                        >
+                          {item.name}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+
+================================================================================
+FILE 5 — artifacts/aurelia/src/components/layout/footer.tsx
+================================================================================
+
+import { Link } from "wouter";
+import { motion } from "framer-motion";
+import { useSiteSettings } from "@/lib/SiteSettingsContext";
+import logoAsset from "@assets/logo.png";
+
+const servicesLinks = [
+  { label: "Weddings", href: "/weddings" },
+  { label: "Corporate Events", href: "/corporate" },
+  { label: "Milestone Events", href: "/private-events" },
+  { label: "Destinations", href: "/destinations" },
+  { label: "Europe", href: "/europe" },
+];
+
+const companyLinks = [
+  { label: "About", href: "/about" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Journal", href: "/journal" },
+  { label: "Press", href: "/press" },
+  { label: "Contact", href: "/contact" },
+];
+
+const policyLinks = [
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms of Use", href: "/terms" },
+];
+
+const workWithUsLinks = [
+  { label: "Vendor Applications", href: "/vendor" },
+  { label: "Internships", href: "/internships" },
+  { label: "Careers", href: "/careers" },
+];
+
+export function Footer() {
+  const { settings } = useSiteSettings();
+  const { siteName, logoUrl, primaryEmail, primaryPhone, instagramUrl, linkedinUrl, pinterestUrl } = settings;
+  const effectiveLogo = logoUrl || logoAsset;
+
+  const socials = [
+    { name: "Instagram", href: instagramUrl },
+    { name: "Pinterest", href: pinterestUrl },
+    { name: "LinkedIn", href: linkedinUrl },
+  ].filter((s) => s.href);
+
+  return (
+    <footer style={{ backgroundColor: "#1a1a1a", color: "#e8e8e8" }} className="mt-24">
+      <div className="container mx-auto px-6 md:px-12 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-8">
+
+          {/* Column 1 — Brand */}
+          <div className="lg:col-span-2">
+            <img
+              src={effectiveLogo}
+              alt={siteName}
+              className="h-8 object-contain object-left mb-5"
+              style={{ filter: "brightness(0) invert(1)" }}
+            />
+            <p style={{ color: "rgba(232,232,232,0.6)", fontSize: "13px", lineHeight: "1.8" }} className="max-w-xs mb-6">
+              Global leader in event design, planning and production. Creating bespoke luxury experiences
+              for discerning clients worldwide — from intimate weddings to expansive corporate events.
+            </p>
+            {socials.length > 0 && (
+              <div className="flex gap-3">
+                {socials.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.name}
+                    className="w-9 h-9 border flex items-center justify-center transition-colors duration-200"
+                    style={{ borderColor: "rgba(232,232,232,0.2)", color: "rgba(232,232,232,0.6)" }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "#CC1818"; (e.currentTarget as HTMLAnchorElement).style.color = "#CC1818"; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(232,232,232,0.2)"; (e.currentTarget as HTMLAnchorElement).style.color = "rgba(232,232,232,0.6)"; }}
+                  >
+                    {s.name[0]}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Column 2 — Services */}
+          <div>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Services</h4>
+            <ul className="space-y-3">
+              {servicesLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.65)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3 — Company */}
+          <div>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Company</h4>
+            <ul className="space-y-3">
+              {companyLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.65)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 4 — Contact */}
+          <div>
+            <h4 style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.25em" }} className="uppercase mb-5 font-medium">Get in Touch</h4>
+            {primaryEmail && (
+              <a href={`mailto:${primaryEmail}`} style={{ color: "rgba(232,232,232,0.75)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block mb-2">
+                {primaryEmail}
+              </a>
+            )}
+            {primaryPhone && (
+              <a href={`tel:${primaryPhone}`} style={{ color: "rgba(232,232,232,0.75)", fontSize: "13px" }} className="hover:text-[#CC1818] transition-colors block mb-6">
+                {primaryPhone}
+              </a>
+            )}
+            <Link
+              href="/inquiry"
+              className="inline-block text-white px-6 py-3 text-[11px] uppercase tracking-[0.22em] font-medium transition-colors duration-200"
+              style={{ backgroundColor: "#CC1818" }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = "#a51212")}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = "#CC1818")}
+            >
+              Send Inquiry
+            </Link>
+            <ul className="mt-8 space-y-2">
+              {workWithUsLinks.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} style={{ color: "rgba(232,232,232,0.45)", fontSize: "12px" }} className="hover:text-[#CC1818] transition-colors block">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ borderTop: "1px solid rgba(232,232,232,0.1)" }}>
+        <div className="container mx-auto px-6 md:px-12 py-5 flex flex-col md:flex-row justify-between items-center gap-3">
+          <p style={{ color: "rgba(232,232,232,0.4)", fontSize: "11px", letterSpacing: "0.15em" }} className="uppercase">
+            © {new Date().getFullYear()} {siteName}. All Rights Reserved.
+          </p>
+          <div className="flex gap-5">
+            {policyLinks.map((l) => (
+              <Link key={l.label} href={l.href} style={{ color: "rgba(232,232,232,0.4)", fontSize: "11px", letterSpacing: "0.1em" }} className="uppercase hover:text-[#CC1818] transition-colors">
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+================================================================================
+FILE 6 — artifacts/aurelia/src/pages/home.tsx  (key sections)
+================================================================================
+NOTE: File is ~576 lines. Sections below cover hero, intro, press, quotes,
+testimonials teaser, and services. Remaining sections: portfolio grid, stats
+banner, Europe strip, social feed — all follow the same inline-style pattern.
+
+// ── IMPORTS & DATA ────────────────────────────────────────────────────────────
+
+import { Link } from "wouter";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { portfolioProjects } from "@/lib/data";
+import { scenes } from "@/lib/realPhotos";
+import SocialFeed from "@/components/social-feed";
+import ogImage from "@assets/ogImage.jpg";
+
+const pressQuotes = [
+  { quote: "Aurelia & Co. does not merely plan events — they orchestrate entire worlds. The precision, the restraint, the absolute command of atmosphere sets them apart from every other firm operating at this level.", source: "Vogue", context: "The New Guard of Global Event Design" },
+  { quote: "In a landscape crowded with spectacle, Aurelia & Co. chooses meaning. Their events are quieter than you expect and more devastating than you can prepare for.", source: "Town & Country", context: "Event Planner of the Year Feature" },
+  { quote: "To watch an Aurelia event unfold is to understand what true luxury actually means: nothing visible, nothing effortful, everything perfect.", source: "Robb Report", context: "The Atelier Approach to Private Celebrations" },
+  { quote: "Their command of a room — the lighting, the pacing, the invisible choreography — rivals anything produced by the world's great theatrical houses.", source: "Harper's Bazaar", context: "How a New Generation Is Rewriting the Gala" },
+  { quote: "No planner in our experience has so consistently made the extraordinary feel inevitable. Aurelia & Co. is the firm we recommend without reservation.", source: "Condé Nast Traveler", context: "World's Best Destination Wedding Planners" },
+];
+
+const clientTestimonials = [
+  { text: "From our first conversation to the final farewell dinner, Aurelia made us feel as though our wedding was the only event in the world. The week in Tuscany was beyond anything we imagined possible.", name: "Isabelle & Maximilian R.", event: "Private Villa Wedding · Tuscany, Italy" },
+  { text: "We have produced global events for two decades. We have never worked with a team that operates at this level of precision. They took our brief and returned something we did not dare ask for.", name: "Chief Brand Officer, Global Fashion House", event: "Brand Milestone Gala · New York" },
+  { text: "Three hundred guests across four days in Udaipur. Every ceremony a world of its own. Our families still speak of it as the most beautiful thing they have ever witnessed.", name: "Priya & Arjun M.", event: "Multi-Day Palace Wedding · Rajasthan, India" },
+];
+
+export default function Home() {
+  const [activeQuote, setActiveQuote] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveQuote((prev) => (prev + 1) % pressQuotes.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="w-full" style={{ backgroundColor: "#F3F3F3" }}>
+
+      {/* HERO — full viewport, winery event photo */}
+      <section className="relative w-full overflow-hidden" style={{ height: "100vh", minHeight: "600px" }}>
+        <img src={ogImage} alt="Luxury event" className="absolute inset-0 w-full h-full object-cover" loading="eager" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.18) 50%, rgba(0,0,0,0.55) 100%)" }} />
+        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
+          <h1 className="text-white" style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(3rem,9vw,7.5rem)", fontWeight: 300 }}>
+            Creating Bespoke<br />Experiences Worldwide
+          </h1>
+          <Link href="/inquiry" style={{ backgroundColor: "#CC1818", color: "#fff", padding: "16px 40px", fontSize: "11px", letterSpacing: "0.25em", textTransform: "uppercase" }}>
+            Send an Inquiry
+          </Link>
+        </div>
+      </section>
+
+      {/* INTRO STRIP */}
+      <section className="py-20 px-6 text-center" style={{ backgroundColor: "#ffffff" }}>
+        <p style={{ color: "#CC1818", fontSize: "10px", letterSpacing: "0.3em", textTransform: "uppercase" }}>Global Event Design & Production</p>
+        <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(1.9rem,4vw,3.2rem)", color: "#1a1a1a" }}>
+          Design, Planning and Production Services<br />
+          <span style={{ fontStyle: "italic", fontWeight: 300 }}>Los Angeles · New York · Miami · Florence, Italy</span>
+        </h2>
+        <p style={{ color: "#555", fontSize: "15px", lineHeight: "1.9", maxWidth: "680px", margin: "0 auto 2.5rem" }}>
+          A global leader in event design and planning, delivering high-quality experiences for discerning clients...
+        </p>
+        <Link href="/inquiry" style={{ color: "#CC1818", fontSize: "12px", borderBottom: "1px solid #CC1818" }}>Submit Your Inquiry Here</Link>
+      </section>
+
+      {/* PRESS & AWARDS — publication names + 4 award cards */}
+      <section className="py-16 px-6 md:px-12" style={{ backgroundColor: "#fff", borderTop: "1px solid #e8e8e8" }}>
+        {/* "As Seen In" publication strip */}
+        {/* 4-card awards grid: Best Luxury Wedding Planner, Event Planner of the Year, Top 50 Most Influential, World's Best Destination */}
+      </section>
+
+      {/* ROTATING PRESS QUOTES — dark #1a1a1a panel, AnimatePresence fade */}
+      <section className="py-20 px-6 md:px-12" style={{ backgroundColor: "#1a1a1a" }}>
+        <AnimatePresence mode="wait">
+          <motion.div key={activeQuote} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+            <p style={{ fontFamily: "'Cormorant Garamond', serif", fontStyle: "italic", color: "rgba(255,255,255,0.88)" }}>
+              {pressQuotes[activeQuote].quote}
+            </p>
+            <p style={{ color: "#CC1818" }}>{pressQuotes[activeQuote].source}</p>
+          </motion.div>
+        </AnimatePresence>
+        {/* Dot nav — active dot is 24px wide red pill, others are 6px grey */}
+      </section>
+
+      {/* CLIENT TESTIMONIALS TEASER — single card, "Read All Testimonials" link */}
+      <section className="py-24 px-6 md:px-12" style={{ backgroundColor: "#F3F3F3" }}>
+        <div className="container mx-auto max-w-3xl text-center">
+          <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }}>In Their Words</h2>
+          <div style={{ backgroundColor: "#fff", borderTop: "2px solid #CC1818" }}>
+            <p style={{ fontStyle: "italic" }}>"{clientTestimonials[0].text}"</p>
+            <p>{clientTestimonials[0].name}</p>
+            <p style={{ color: "#CC1818" }}>{clientTestimonials[0].event}</p>
+          </div>
+          <Link href="/testimonials" style={{ borderBottom: "1px solid #CC1818" }}>Read All Testimonials</Link>
+        </div>
+      </section>
+
+      {/* SERVICES, PORTFOLIO GRID, STATS BANNER, EUROPE STRIP, SOCIAL FEED follow below */}
+    </div>
+  );
+}
+
+
+================================================================================
+FILE 7 — artifacts/aurelia/src/pages/inquiry.tsx
+================================================================================
+
+import { motion } from "framer-motion";
+import { useState } from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { Link } from "wouter";
+
+// Event type options — each carries a service category and occasion tag
+// so the backend can route without a separate "service" dropdown.
+const eventTypes = [
+  // Weddings & Milestones
+  { value: "wedding",        label: "Wedding",                  group: "Weddings & Milestones", service: "wedding",     occasion: "wedding" },
+  { value: "vow-renewal",    label: "Vow Renewal / Anniversary",group: "Weddings & Milestones", service: "private",     occasion: "anniversary" },
+  { value: "engagement",     label: "Engagement Party",         group: "Weddings & Milestones", service: "private",     occasion: "engagement" },
+  // Private Celebrations
+  { value: "milestone-birthday", label: "Milestone Birthday",  group: "Private Celebrations",  service: "private",     occasion: "birthday" },
+  { value: "bar-bat-mitzvah",    label: "Bar / Bat Mitzvah",   group: "Private Celebrations",  service: "private",     occasion: "bar-bat-mitzvah" },
+  { value: "holiday-soiree",     label: "Holiday or Seasonal Soirée", group: "Private Celebrations", service: "private", occasion: "holiday" },
+  { value: "private-other",  label: "Other Private Celebration",group: "Private Celebrations",  service: "private",     occasion: "other-private" },
+  // Corporate & Brand
+  { value: "gala",           label: "Gala or Fundraiser",       group: "Corporate & Brand",     service: "corporate",   occasion: "gala" },
+  { value: "product-launch", label: "Product Launch / Brand Activation", group: "Corporate & Brand", service: "corporate", occasion: "product-launch" },
+  { value: "conference",     label: "Conference / Summit",      group: "Corporate & Brand",     service: "corporate",   occasion: "conference" },
+  { value: "executive-retreat", label: "Executive Retreat",     group: "Corporate & Brand",     service: "corporate",   occasion: "retreat" },
+  // Other
+  { value: "design-only",    label: "Design & Production Only", group: "Other",                 service: "design",      occasion: "design-production" },
+];
+
+// FORM FIELDS: eventType*, eventDate*, guests*, location*, destinationEvent* (yes/no),
+// destinationServices* (yes/no), venue (optional), firstName*, lastName*,
+// email*, phone*, additional (optional), hearAboutUs (optional)
+
+// ON SUBMIT:
+// 1. Derives service + occasion from chosen eventType
+// 2. Sets office = "unspecified" (removed from form; routed internally)
+// 3. POST /api/inquiries — expects 201 { id, status: "received" }
+// 4. On success: shows thank-you screen with auto-scroll to top
+// 5. On error: shows inline error message
+
+// SUBMIT BUTTON: backgroundColor #CC1818, hover #a51212, inline style
+// THANK YOU MESSAGE:
+//   "A member of our atelier will review the details of your event and
+//   respond personally within two business days to schedule a private consultation."
+
+
+================================================================================
+FILE 8 — artifacts/aurelia/src/pages/testimonials.tsx
+================================================================================
+
+import { motion } from "framer-motion";
+import { Link } from "wouter";
+
+// PRESS QUOTES (6 publications — all original editorial-voice copy)
+const pressQuotes = [
+  { quote: "Aurelia & Co. does not merely plan events — they orchestrate entire worlds...", source: "Vogue", context: "The New Guard of Global Event Design" },
+  { quote: "In a landscape crowded with spectacle, Aurelia & Co. chooses meaning...", source: "Town & Country", context: "Event Planner of the Year Feature" },
+  { quote: "To watch an Aurelia event unfold is to understand what true luxury actually means...", source: "Robb Report", context: "The Atelier Approach to Private Celebrations" },
+  { quote: "Their command of a room — the lighting, the pacing, the invisible choreography...", source: "Harper's Bazaar", context: "How a New Generation Is Rewriting the Gala" },
+  { quote: "No planner in our experience has so consistently made the extraordinary feel inevitable...", source: "Condé Nast Traveler", context: "World's Best Destination Wedding Planners" },
+  { quote: "A rare firm that understands restraint as a form of power...", source: "Architectural Digest", context: "Where Interior Design Meets Event Architecture" },
+];
+
+// CLIENT TESTIMONIALS (8 clients)
+const clientTestimonials = [
+  { text: "From our first conversation to the final farewell dinner...", name: "Isabelle & Maximilian R.", event: "Private Villa Wedding · Tuscany, Italy", year: "2024" },
+  { text: "We have produced global events for two decades...", name: "Chief Brand Officer, Global Fashion House", event: "Brand Milestone Gala · New York", year: "2024" },
+  { text: "Three hundred guests across four days in Udaipur...", name: "Priya & Arjun M.", event: "Multi-Day Palace Wedding · Rajasthan, India", year: "2023" },
+  { text: "We gave them nothing but a feeling...", name: "Elena & Thomas W.", event: "Private Summer Celebration · Lake Como, Italy", year: "2024" },
+  { text: "The team anticipated every detail before we had thought of it ourselves...", name: "Chairman, Private Family Office", event: "Annual Family Gathering · Côte d'Azur, France", year: "2023" },
+  { text: "Aurelia does not just execute a vision — they protect it...", name: "Camille & Julien D.", event: "Intimate Chateau Wedding · Burgundy, France", year: "2023" },
+  { text: "We trusted them completely and they repaid that trust a hundredfold...", name: "Sarah & Aiden K.", event: "Destination Wedding · Maldives", year: "2024" },
+  { text: "Our board gala needed to feel like a cultural moment, not a corporate function...", name: "CEO, European Luxury Conglomerate", event: "Annual Leadership Gala · Vienna, Austria", year: "2023" },
+];
+
+// PAGE STRUCTURE:
+// 1. Hero — "Words from Those Who Were There" header on white background
+// 2. Press quotes — 2-col grid on #1a1a1a dark background
+// 3. Client testimonials — 2-col grid on #F3F3F3, white cards, red top border
+// 4. CTA — navy #003D68 banner → "Send an Inquiry" red button
+
+// Route: /testimonials — registered in App.tsx
+// Navbar: listed under More dropdown
+
+
+================================================================================
+FILE 9 — artifacts/aurelia/src/lib/data.ts  (structure summary)
+================================================================================
+NOTE: Full file is ~600 lines. Structure below. All arrays are fully defined.
+
+EXPORTS:
+  portfolioProjects   — 23 events: como-villa, aspen-equestrian, marrakech-midnight,
+                        tuscany-countryside, manhattan-gala, kyoto-launch, south-of-france-
+                        wedding, hamptons-anniversary + 15 extended entries (Paris, Venice,
+                        Santorini, Udaipur, Buenos Aires, Bali, Mumbai, Cape Town, Ibiza,
+                        Dubai, Amalfi, Turks & Caicos, Costa Smeralda, Chamonix, Cabo)
+
+  journalPosts        — 4 posts: art-of-the-tablescape, destination-como,
+                        the-quiet-guest-experience, florals-after-the-flowers
+
+  pressFeatures       — 6 features: Vogue, Architectural Digest, Town & Country,
+                        Harper's Bazaar, Condé Nast Traveler, Robb Report
+
+  pressQuotes         — 3 short pull-quotes: Atelier Quarterly, Maison Review, The Fête Edit
+
+  corporateOfferings  — 4 service cards: Galas & Benefits, Product Launches,
+                        Brand Activations, Conferences & Summits
+
+  weddingOfferings    — 6 service cards: Creative Direction, Venue & Estate Curation,
+                        Guest Experience, Floral & Tablescape, Production & Logistics,
+                        On-Day Direction
+
+  privateOfferings    — 6 service cards: Milestone Birthdays, Anniversaries, Bar/Bat Mitzvahs,
+                        Holiday Soirées, Welcome & Farewell Dinners, Yacht & Estate Hosting
+
+  studioPrinciples    — 3 values: Discretion, Precision, Imagination
+
+  ateliers            — 4 offices: New York (Flagship), Los Angeles, Miami, Florence
+
+  europeServices      — 5 regional offerings: Italian Lakes, Côte d'Azur, Provence,
+                        British Isles, Iberian Peninsula
+
+
+================================================================================
+FILE 10 — artifacts/aurelia/src/lib/realPhotos.ts  (structure summary)
+================================================================================
+
+EXPORTS:
+  destinationPhotos   — Record<string, string>
+                        41 destinations: Lake Como, Tuscany, Amalfi Coast, Capri, Venice,
+                        Costa Smeralda, Paris, Provence, Saint-Tropez, Chamonix, Marbella,
+                        Ibiza, Mykonos, Santorini, London, St. Barths, Mustique, Turks & Caicos,
+                        Punta Cana, New York, Los Angeles, Miami, The Hamptons, Aspen, Napa Valley,
+                        Palm Beach, Charleston, Cabo San Lucas, Tulum, Kyoto, Tokyo, Bali, Mumbai,
+                        Udaipur, Bora Bora, Maldives, Sydney, Marrakech, Cairo, Dubai,
+                        Cape Town, Buenos Aires, Rio de Janeiro, Vancouver, Banff, Florence
+
+  scenes              — Named Pexels URLs for all page heroes, service cards, journal stills,
+                        portfolio thumbnails, corporate offering cards:
+                        heroHome, weddingsService, corporateService, privateService,
+                        destinationsService, aboutAtelier, portfolioComo, portfolioAspen,
+                        portfolioMarrakech, portfolioTuscany, portfolioManhattanGala,
+                        portfolioKyotoLaunch, portfolioRiviera, portfolioHamptons,
+                        journalTablescape, journalComo, journalQuietGuest, journalFlorals,
+                        corpGalas, corpLaunches, corpActivations, corpConferences,
+                        weddingsHero, galaHero, privateHero, privateAccent,
+                        europeHero, europeAccent
+
+  accentPhotos        — backwards-compat alias: { weddingsHero, galaHero }
+
+PHOTO RULES (enforced):
+  - All URLs from Pexels (royalty-free, no watermarks)
+  - Every photo shows an event in progress — never empty setups or landmarks
+  - No photo appears twice on the same page (hero ≠ gallery)
+  - Uses ?w= resize parameter for responsive delivery
+
+
+================================================================================
+FILE 11 — artifacts/api-server/src/app.ts
+================================================================================
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import pinoHttp from "pino-http";
+import router from "./routes";
+
+// CORS: reads ALLOWED_ORIGINS env var (comma-separated in production).
+// Falls back to REPLIT_DEV_DOMAIN + REPLIT_DEPLOYMENT_URL in dev.
+// If no origins configured, allows all (dev warning logged).
+
+const app = express();
+app.use(pinoHttp({ logger }));                    // structured JSON logging
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors(corsOptions));
+app.use(express.json({ limit: "64kb" }));
+app.use(express.urlencoded({ extended: true, limit: "64kb" }));
+app.use("/api", router);
+
+// 404 fallback: { error: "Not found" }
+// 500 handler: { error: "Internal server error" }
+// CORS rejection: 403 { error: "Forbidden" }
+
+export default app;
+
+
+================================================================================
+FILE 12 — artifacts/api-server/src/index.ts
+================================================================================
+
+import app from "./app";
+const port = Number(process.env["PORT"] ?? "8080");
+app.listen(port, () => logger.info({ port }, "Server listening"));
+
+
+================================================================================
+FILE 13 — artifacts/api-server/src/routes/index.ts
+================================================================================
+
+// Mounts all route modules under /api prefix (set in app.ts)
+router.use(healthRouter);       // GET /api/health
+router.use(inquiriesRouter);    // POST /api/inquiries, GET /api/inquiries
+router.use(newsletterRouter);   // POST /api/newsletter
+router.use(vendorsRouter);      // POST /api/vendors
+router.use(instagramRouter);    // GET  /api/instagram
+router.use(brandRouter);        // GET/PUT /api/brand
+router.use(atelierRouter);      // POST /api/auth/login
+
+
+================================================================================
+FILE 14 — artifacts/api-server/src/routes/inquiries.ts
+================================================================================
+
+import { Router } from "express";
+import { db, inquiriesTable, insertInquirySchema } from "@workspace/db";
+import { desc } from "drizzle-orm";
+import { z } from "zod/v4";
+import { sendTelegramMessage, formatNotification } from "../lib/telegram";
+import { inquiryLimiter, adminLimiter } from "../lib/rateLimiter";
+
+// POST /api/inquiries  — rate-limited, Zod-validated, saves to DB, fires Telegram
+// Schema fields: email, guests (coerced int 1–10000), firstName, lastName, phone,
+//   service, eventDate, destinationEvent (yes|no), destinationServices (yes|no),
+//   occasion, office, location, venue?, additional?, hearAboutUs?
+// On success: 201 { id, status: "received" }
+// On validation fail: 400 { error: "Invalid submission" }
+// On DB error: 500 { error: "Could not save inquiry" }
+
+// GET /api/inquiries   — admin-limited, requires x-admin-token header or ?token=
+//   Reads ADMIN_TOKEN from env. Returns 503 if env var not set.
+//   Returns 401 if token mismatch.
+//   Returns up to 200 rows ordered by createdAt DESC.
+
+router.post("/inquiries", inquiryLimiter, async (req, res) => {
+  const parsed = inquiryBodySchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid submission" });
+
+  const [inserted] = await db.insert(inquiriesTable).values(parsed.data).returning({ id: inquiriesTable.id });
+
+  // Fire Telegram notification (non-blocking — failure is logged but doesn't affect response)
+  sendTelegramMessage(formatNotification("New Inquiry", [
+    { label: "Name",  value: `${data.firstName} ${data.lastName}` },
+    { label: "Email", value: data.email },
+    { label: "Phone", value: data.phone },
+    { label: "Event", value: `${data.occasion} · ${data.location}` },
+    { label: "Date",  value: data.eventDate },
+    { label: "Guests",value: data.guests },
+    // ... (full field list in source)
+  ])).catch(err => logger.error({ err }, "Telegram notification failed"));
+
+  return res.status(201).json({ id: inserted.id, status: "received" });
+});
+
+router.get("/inquiries", adminLimiter, async (req, res) => {
+  // Requires: x-admin-token header === process.env.ADMIN_TOKEN
+  const rows = await db.select().from(inquiriesTable).orderBy(desc(inquiriesTable.createdAt)).limit(200);
+  return res.json({ inquiries: rows });
+});
+
+
+================================================================================
+ENVIRONMENT VARIABLES (required for full functionality)
+================================================================================
+
+  TELEGRAM_BOT_TOKEN    — Telegram bot token for inquiry/newsletter/vendor notifications
+  TELEGRAM_CHAT_ID      — Telegram chat/channel ID to receive notifications
+  ADMIN_TOKEN           — Secret token for GET /api/inquiries (admin access)
+  DATABASE_URL          — PostgreSQL connection string (Replit managed)
+  ALLOWED_ORIGINS       — Comma-separated CORS origins (production only)
+  PORT                  — API server port (default 8080)
+
+================================================================================
+DESIGN TOKENS QUICK REFERENCE
+================================================================================
+
+  Background:    #F3F3F3
+  Text:          #333333
+  Dark text:     #1a1a1a
+  Primary red:   #CC1818   (hover: #a51212)
+  Navy accent:   #003D68
+  Dark footer:   #1a1a1a
+  White panels:  #ffffff
+
+  Heading font:  Cormorant Garamond (serif, weights 300/400/500)
+  Body font:     DM Sans (sans-serif, weights 300/400/600)
+  Radius:        0rem (all elements square-cornered)
+
+  CTA buttons:   Always inline style, backgroundColor #CC1818,
+                 onMouseEnter → #a51212, onMouseLeave → #CC1818.
+                 Never ghost/outline buttons.
+
+================================================================================
+END OF AUDIT FILE
+================================================================================
